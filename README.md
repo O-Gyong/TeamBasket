@@ -1,16 +1,17 @@
 # 🏀 팀바스켓 TeamBasket (Flutter Web & Android)
 
 농구 팀 관리 & 전술보드 앱 **팀바스켓(TeamBasket)**의 Flutter 멀티플랫폼(Web + Android) 프로젝트입니다. ICF 팀 전용 웹 앱을 Flutter로 전환한 뒤, 누구나 팀을 만들어 쓰는 공개 앱으로 확장 중입니다.  
-기존 HTML/JS 웹 앱(`main` 브랜치, `c:\AI Project\ICF`)의 모든 기능과 Firebase(`icf-inchangfriend`) 데이터 구조를 100% 호환 유지하면서 웹과 안드로이드 앱을 단일 코드베이스로 제공합니다.
+기존 HTML/JS 웹 앱(`main` 브랜치)의 모든 기능을 웹과 안드로이드 단일 코드베이스로 제공합니다. 데이터는 레거시 `icf-data`를 동결한 채 새 `teams` 구조로 전환 중이며, 항목 스키마는 레거시와 동일하게 유지해 이전(#26)이 가능하도록 합니다 (`docs/team-data-design.md`).
 
 ## 워크트리 구조
 
-- `c:\AI Project\ICF` (`main`): 기존 HTML/CSS/JS 웹 앱 (운영 배포 및 읽기 전용 레퍼런스)
-- `c:\AI Project\ICF-flutter` (`flutter`): Flutter 프로젝트 루트 및 에이전트 하네스
+- `main` 브랜치: 기존 HTML/CSS/JS 웹 앱 (운영 배포 및 읽기 전용 레퍼런스, #26에서 Flutter 웹으로 대체 예정)
+- `flutter` 브랜치: Flutter 프로젝트 루트 및 에이전트 하네스 (기능 브랜치 `feat/issue-<번호>-<이름>` → `flutter` PR)
 
 ## 하네스 구성
 
-- `AGENTS.md`: 프로젝트 핵심 규칙, Firebase 호환 계약, 반응형/테마 기준
+- `AGENTS.md`: 프로젝트 핵심 규칙, Firebase 데이터 계약(레거시 `icf-data` 동결 · 신규 `teams`), 반응형/테마 기준
+- `docs/team-data-design.md`: 팀 단위 데이터 구조 설계 (#15) — 팀 기능 이슈의 기준 문서
 - `.agents/skills/`: 기능 포팅(`icf-feature-port`), 전술보드(`icf-tactics-board`), QA(`icf-qa-verifier`), 이슈 워크플로우(`icf-issue-workflow`)
 - `.agents/hooks.json`: 원본 폴더 보호, 위험 명령 가드, 세션 컨텍스트 주입, 분석/검증 게이트
 - `.github/`: 이슈 템플릿 및 Flutter CI 워크플로우
