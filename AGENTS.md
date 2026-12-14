@@ -1,12 +1,15 @@
-# ICF Flutter Migration — Project Rules (`AGENTS.md`)
+# 팀바스켓(TeamBasket) Flutter — Project Rules (`AGENTS.md`)
 
-이 문서는 `c:\AI Project\ICF-flutter` (`flutter` 브랜치)에서 동작하는 모든 에이전트 및 서브에이전트가 항상 준수해야 하는 프로젝트 핵심 규칙입니다.
+이 문서는 팀바스켓 Flutter 저장소(`flutter` 브랜치 계열)에서 동작하는 모든 에이전트 및 서브에이전트가 항상 준수해야 하는 프로젝트 핵심 규칙입니다.
 
-## 1. 워크트리 & 브랜치 규칙 (절대 준수)
+- **앱 이름**: 팀바스켓 (TeamBasket). Android 패키지 `com.teambasket.app`, Dart 패키지 `team_basket`, 콜백 스킴 `teambasket://`.
+- **제품 방향**: ICF 팀 전용 웹 앱을 Flutter로 옮긴 뒤, **누구나 팀을 만들어 쓰는 공개 앱**으로 확장합니다. 기존 HTML/JS 웹은 비공개 테스트 직전에 Flutter 웹으로 대체됩니다 (#26).
 
-- **원본 폴더 읽기 전용**: `c:\AI Project\ICF` (`main` 브랜치)는 기존 HTML/CSS/JS 웹 앱 운영 코드입니다. **절대로 수정·삭제·커밋하지 말고 참고용으로만 읽으세요.**
+## 1. 브랜치 & 커밋 규칙 (절대 준수)
+
+- **레거시 웹 읽기 전용**: `main` 브랜치는 기존 HTML/CSS/JS 웹 앱(ICF 운영 코드)입니다. **절대로 수정·삭제·커밋하지 말고 참고용으로만 읽으세요.** 로컬에 별도 체크아웃(워크트리)이 있다면 그 폴더도 읽기 전용입니다.
 - **작업 브랜치 규칙**:
-  - 모든 Flutter 개발은 `c:\AI Project\ICF-flutter` 워크트리에서 진행합니다.
+  - 모든 Flutter 개발은 `flutter` 브랜치를 기준으로 합니다.
   - 기능 개발 시 `flutter` 브랜치에서 `feat/issue-<번호>-<짧은이름>` 형태로 분기하여 작업하고, 완료 시 `flutter` 브랜치로 PR을 생성합니다.
   - `main` 브랜치에 직접 커밋하거나 `git push --force`를 실행하지 마세요.
 - **커밋 승인 대기 규칙 (절대 준수)**:
@@ -25,24 +28,40 @@
   - 화면 너비 `>= 900px` (Desktop/Web): 좌측 사이드바(6개 직접 탭) + 다단 그리드.
   - 화면 너비 `< 900px` (Mobile/Android): 하단 탭바(`NavigationBar`, 5개 탭: 홈 · 일정 · 전술 · 로스터 · 더보기) + 세로 스크롤 레이아웃 (`스킬`·`경기 규칙`은 `더보기` 허브 하위로 진입).
 
-## 3. Firebase 100% 데이터 호환 계약 (`icf-inchangfriend`)
+## 3. Firebase 데이터 계약 (`icf-inchangfriend`)
 
-기존 웹 앱과 새 Flutter 앱(Web/Android)이 **실시간으로 동일한 데이터를 공유**해야 하므로 아래 스키마를 절대 깨뜨리지 마세요.
+Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이터는 **레거시 `icf-data`**와 **신규 `teams`** 두 영역으로 나뉩니다. 상세 설계는 `docs/team-data-design.md`를 따릅니다.
 
-- **Firebase Project ID**: `icf-inchangfriend`
-- **Firestore 컬렉션**: `icf-data`
-- **문서 ID (6개)**: `roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`
-- **공통 문서 구조**: `{ "items": [ ... ] }`
-- **필드 호환성**:
+### 3.1 레거시 `icf-data` — 전환(#26) 전까지 동결 (절대 준수)
+
+- 기존 웹 앱(`main`)이 비공개 테스트 직전까지 `icf-data`를 계속 읽고 씁니다. **Flutter 신규 코드는 `icf-data`를 읽거나 쓰지 않으며, 스키마·보안 규칙·Storage `image/` 경로도 변경하지 않습니다.**
+- `icf-data`를 다루는 기존 Flutter 코드(`FirestoreRemoteDataSource` 등)는 #17에서 `teams` 경로로 전환되기 전까지만 유지합니다. 새 기능을 여기에 추가하지 마세요.
+- 아래 항목 스키마는 이전 스크립트(#26)와 `teams` 항목 필드의 기준이므로 계속 유효합니다.
+  - 컬렉션 `icf-data`, 문서 6개: `roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`, 구조 `{ "items": [ ... ] }`
   - `roster`: `id`, `name`, `number`, `position`, `height`, `strengths`, `media` (`[{ type, url, name }]`)
   - `schedule`: `id`, `opponent`, `date` (`YYYY-MM-DD`), `time` (`HH:mm~HH:mm`), `location`, `participants` (쉼표 구분 문자열), `finished` (bool), `ourScore` (int?), `oppScore` (int?)
   - `skills`: `id`, `category`, `name`, `desc`, `checked` (bool), `links` (`List<String>`), `media`
   - `rules`: `id`, `title`, `desc`
   - `tactics`: `id`, `title`, `desc`, `links` (`List<String>`), `courtView` (`"half"` | `"full"`), `tokens` (`[{ id, label, role, type, x, y }]`, `0~100` 퍼센트), `routes` (`[{ points: [{ x, y }], color, tool }]`), `media`
   - `lineups`: `id`, `quarter`, `players`
-- **Firestore 저장 전 정리**: base64(`dataUrl`), blob URL(`previewUrl`), raw bytes는 절대 Firestore에 저장하지 않고, Firebase Storage 업로드 후 `url`이 있는 미디어 항목만 `{ type, url, name }` 형태로 저장합니다 (문서 1MB 제한 보호).
-- **Storage 경로**: `image/<timestamp>_<random>.<ext>` (기존 웹과 동일한 폴더 규칙 유지).
-- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences` / Hive 등)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다.
+
+### 3.2 신규 `teams` — 모든 새 기능은 여기에 구현
+
+- **구조** (요약, 상세·규칙·플로우는 `docs/team-data-design.md`):
+  - `users/{uid}`: 프로필, `termsAcceptedAt`/`termsVersion`, `currentTeamId`
+  - `teams/{teamId}`: `name`, `ownerUid`, `inviteCode`, `logoUrl`, `memberCount`
+  - `teams/{teamId}/members/{uid}`: `uid`, `teamId`, `role` (`owner` | `manager` | `member`), 프로필 사본, `playerId?`
+  - `teams/{teamId}/joinRequests/{uid}`: `status` (`pending` | `rejected`), `teamName` 사본
+  - `teams/{teamId}/{roster|schedule|skills|rules|tactics|lineups}/{itemId}`: **항목 1개 = 문서 1개**
+  - `inviteCodes/{code}`: `teamId`, `teamName` (비멤버의 초대 코드 단건 조회용)
+- **항목 필드 호환**: 6개 데이터의 항목 고유 필드는 3.1의 레거시 스키마와 **완전히 동일**하게 유지하고, 공통 메타 `id`(문서 ID와 동일), `sortOrder`, `createdBy`, `createdAt`, `updatedBy`, `updatedAt`만 추가합니다. 기존 엔티티 `fromJson`/`toFirestoreJson`을 재사용합니다.
+- **배열 문서 금지**: `{ items: [...] }` 배열을 통째로 `set()`하는 방식은 다른 멤버의 변경을 덮어쓰므로 `teams`에서는 사용하지 않습니다. 항목 단위 `set`/`update`/`delete`만 사용합니다.
+- **문서 ID**: 신규 항목은 Firestore 자동 ID를 쓰고 `id` 필드에 같은 값을 넣습니다. `r_<millis>` 같은 시각 기반 ID는 새로 만들지 않습니다.
+- **소속 팀·대기 요청 조회**: `users` 문서에 팀 목록을 비정규화하지 않고 `members` / `joinRequests` **컬렉션 그룹 쿼리**(`uid` 필드)로 조회합니다. 타인의 `users` 문서는 쓰지 않습니다.
+- **권한**: 역할별 허용 작업은 설계 문서 6장의 매트릭스를 따릅니다. 팀 삭제와 계정 삭제는 Cloud Functions(`deleteTeam`, `deleteAccount`)로만 수행합니다.
+- **Firestore 저장 전 정리**: base64(`dataUrl`), blob URL(`previewUrl`), raw bytes는 절대 Firestore에 저장하지 않고, Firebase Storage 업로드 후 `url`이 있는 미디어 항목만 `{ type, url, name }` 형태로 저장합니다.
+- **Storage 경로**: `teams/<teamId>/image/<timestamp>_<random>.<ext>` (팀 로고 포함). 레거시 `image/` 경로에는 새로 업로드하지 않습니다.
+- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
 
 ## 4. 디자인 & 테마 토큰 (원본 `styles.css` 1:1 매핑)
 
@@ -54,7 +73,7 @@
   - Light Surface: BG `#F5F6F8`, Card `#FFFFFF`, Border `#ECEEF2`, Text `#16191F` / `#5C636E`
   - Dark Surface: 원본 `styles.css`의 `[data-theme="dark"]` 변수를 참고해 일치시킵니다.
 - **에셋 위치**:
-  - 팀 로고: `assets/images/icf-logo.png`
+  - 팀 로고(기본): `assets/images/icf-logo.png` (팀별 로고는 `teams.logoUrl`이 있으면 우선)
   - 코트 구역 명칭 안내: `assets/images/court-zones.png`
 
 ## 5. 아키텍처 & 폴더 구조 (실용적 Clean Architecture + MVI)
@@ -62,10 +81,10 @@
 ### 계층 및 의존성 규칙 (절대 준수)
 - **의존성 방향**: `Presentation (features/*)` → `Domain (domain/*)` ← `Data (data/*)`
 - **`domain/`**: 순수 Dart 계층. `cloud_firestore`, `firebase_storage`, `shared_preferences`, UI 위젯을 **절대 import하지 않습니다.**
-  - `entities/`: Firestore 6문서와 1:1 호환되는 도메인 엔티티 (`RosterPlayer`, `ScheduleGame`, `SkillItem`, `RuleItem`, `TacticItem`, `LineupQuarter`, `MediaItem`)
-  - `repositories/`: 추상 Repository 인터페이스 (`IcfRepository`, `MediaStorageRepository`)
-  - `usecases/`: 핵심 비즈니스 로직만 분리 (D-Day 계산, 지난 경기 자동 종료, 전술보드 좌표 변환 등 — 단순 1줄 CRUD 위임 UseCase 남발 금지)
-- **`data/`**: `domain/repositories/`의 구현체 계층 (`FirestoreRemoteDataSource`, `LocalCacheDataSource`, `IcfRepositoryImpl`, `FirebaseMediaStorageRepository`).
+  - `entities/`: 팀 데이터 엔티티 (`RosterPlayer`, `ScheduleGame`, `SkillItem`, `RuleItem`, `TacticItem`, `LineupQuarter`, `MediaItem`) 및 팀 엔티티 (`Team`, `TeamMember`, `JoinRequest`, `UserProfile`, `AuthUser`)
+  - `repositories/`: 추상 Repository 인터페이스 (`IcfRepository`→#17에서 팀 데이터 Repository로 전환, `TeamRepository`, `MediaStorageRepository`, `AuthRepository`)
+  - `usecases/`: 핵심 비즈니스 로직만 분리 (D-Day 계산, 지난 경기 자동 종료, 전술보드 좌표 변환, 초대 코드 생성·검증 등 — 단순 1줄 CRUD 위임 UseCase 남발 금지)
+- **`data/`**: `domain/repositories/`의 구현체 계층 (Firestore/LocalCache 데이터소스, Repository 구현, Firebase Storage 구현).
 - **`features/<feature>/` (MVI Presentation)**:
   - `data/` 및 Firebase SDK를 직접 import하지 않고 `domain/`(Repository/UseCase/Entity)과 `core/`만 참조합니다.
   - 각 탭은 **단방향 MVI 패턴**(`flutter_bloc` + `MviBloc`)으로 구성합니다:
@@ -85,12 +104,12 @@ lib/
 │   ├── layout/                # ResponsiveShell (사이드바 ↔ 하단탭), IcfTab
 │   └── widgets/               # IcfCard, IcfBadge, MediaPreviewGrid/라이트박스, LinkInputList
 ├── domain/
-│   ├── entities/              # 6개 도메인 엔티티 + MediaItem + DefaultIcfData
-│   ├── repositories/          # IcfRepository, MediaStorageRepository (추상 인터페이스)
-│   └── usecases/              # 핵심 비즈니스 로직 (ComputeDashboardSummary 등)
+│   ├── entities/              # 6개 데이터 엔티티 + MediaItem + DefaultIcfData + Team/TeamMember/JoinRequest/UserProfile/AuthUser
+│   ├── repositories/          # 추상 인터페이스 (팀 데이터, TeamRepository, MediaStorageRepository, AuthRepository)
+│   └── usecases/              # 핵심 비즈니스 로직 (ComputeDashboardSummary, 초대 코드 등)
 ├── data/
-│   ├── datasources/           # FirestoreRemoteDataSource, LocalCacheDataSource
-│   └── repositories/          # IcfRepositoryImpl, FirebaseMediaStorageRepository
+│   ├── datasources/           # Firestore(teams) / LocalCache / SocialOAuth 데이터소스
+│   └── repositories/          # Repository 구현체 (Firestore, Storage, Auth)
 └── features/
     ├── dashboard/             # MVI: state, intent, effect, bloc, page
     ├── schedule/
@@ -99,17 +118,24 @@ lib/
     ├── rules/
     ├── roster/
     ├── auth/                  # 소셜 로그인(구글·카카오·네이버) 게이트, 로그인 화면, 계정 위젯
+    ├── onboarding/            # 약관 동의, 팀 생성/참여 선택, 초대 코드 입력, 수락 대기 (#18)
+    ├── team/                  # 멤버 목록, 가입 요청 관리, 초대 코드, 위임·내보내기·팀 삭제 (#19)
     └── more/                  # 모바일 하단 '더보기' 허브 (스킬·경기 규칙·설정)
 
-functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급
+functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급, deleteTeam, deleteAccount
+docs/
+├── team-data-design.md        # 팀 단위 데이터 구조 설계 (#15) — 데이터·팀 기능 이슈의 기준 문서
+└── social-login-setup.md      # 소셜 로그인 콘솔 설정 절차
 ```
 
 - **소셜 로그인 비밀값**: 카카오·네이버 client secret은 앱 코드·`config/auth.json`에 절대 넣지 않고 Cloud Functions Secret Manager에만 둡니다 (설정 절차: `docs/social-login-setup.md`).
+- **클래스 명명**: 기존 `Icf*` 접두어(`IcfRepository`, `IcfSnapshot`, `IcfCard` 등)는 #17 전환 시 팀 중심 이름으로 바꿉니다. 그 전까지 새 클래스에는 `Icf` 접두어를 붙이지 않습니다.
 
 ## 6. 검증 기준 (작업 완료 전 필수)
 
-코드 수정 후 커밋/PR 전에는 반드시 아래를 확인합니다 (Flutter SDK 설치 후 적용):
+코드 수정 후 커밋/PR 전에는 반드시 아래를 확인합니다:
 1. `flutter analyze` — 에러 및 경고 0건
 2. `flutter test` — 모든 단위/위젯 테스트 통과
 3. Web 빌드 호환성 확인 (`flutter build web` 또는 웹 타겟 컴파일 오류 없음)
-4. 원본 `c:\AI Project\ICF` 대비 누락된 기능·데이터 필드 없음 확인
+4. 레거시 웹(`main`) 대비 누락된 기능·데이터 필드 없음 확인 (#26 전환 완료 시 이 항목은 제거)
+5. `teams` 관련 변경은 `docs/team-data-design.md`와 일치하는지 확인 (다르게 결정했다면 문서를 먼저 수정)
