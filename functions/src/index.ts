@@ -1,10 +1,10 @@
 /**
- * ICF 소셜 로그인 Cloud Functions.
+ * 팀바스켓 소셜 로그인 Cloud Functions.
  *
  * - socialSignIn (callable): 카카오/네이버 인가 코드를 받아 서버에서 토큰 교환·프로필 조회 후
  *   Firebase Custom Token을 발급합니다. client secret은 Secret Manager에만 있습니다.
  * - oauthRedirect (HTTPS): Android용 중계. 카카오/네이버가 돌려준 code·state를
- *   `icfapp://oauth?...` 로 넘겨 앱(flutter_web_auth_2)으로 복귀시킵니다.
+ *   `teambasket://oauth?...` 로 넘겨 앱(flutter_web_auth_2)으로 복귀시킵니다.
  */
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -30,7 +30,7 @@ initializeApp();
 const KAKAO_REST_API_KEY = defineString("KAKAO_REST_API_KEY");
 const NAVER_CLIENT_ID = defineString("NAVER_CLIENT_ID");
 const ALLOWED_REDIRECT_URIS = defineString("ALLOWED_REDIRECT_URIS");
-const APP_CALLBACK_SCHEME = defineString("APP_CALLBACK_SCHEME", { default: "icfapp" });
+const APP_CALLBACK_SCHEME = defineString("APP_CALLBACK_SCHEME", { default: "teambasket" });
 const KAKAO_CLIENT_SECRET = defineSecret("KAKAO_CLIENT_SECRET");
 const NAVER_CLIENT_SECRET = defineSecret("NAVER_CLIENT_SECRET");
 
@@ -98,7 +98,7 @@ export const oauthRedirect = onRequest((req, res) => {
     .set("Cache-Control", "no-store")
     .type("html")
     .send(
-      `<!DOCTYPE html><meta charset="utf-8"><title>ICF 로그인</title>` +
+      `<!DOCTYPE html><meta charset="utf-8"><title>팀바스켓 로그인</title>` +
         `<p>앱으로 돌아가는 중입니다. 자동으로 이동하지 않으면 <a href="${escaped}">여기</a>를 눌러 주세요.</p>`,
     );
 });

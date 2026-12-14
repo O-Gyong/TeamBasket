@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
 import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 

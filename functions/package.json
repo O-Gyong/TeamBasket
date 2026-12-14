@@ -1,7 +1,7 @@
 {
-  "name": "icf-functions",
+  "name": "teambasket-functions",
   "private": true,
-  "description": "ICF 소셜 로그인(카카오·네이버) Custom Token 발급 Cloud Functions",
+  "description": "팀바스켓 소셜 로그인(카카오·네이버) Custom Token 발급 Cloud Functions",
   "main": "lib/index.js",
   "engines": {
     "node": "22"

@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// 경기 규칙 탭 사용자 액션 및 시스템 입력 Intent (`sealed class`).
 sealed class RulesIntent {

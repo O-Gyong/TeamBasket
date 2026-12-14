@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/widgets/icf_badge.dart';
-import 'package:icf_app/core/widgets/icf_card.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/more/more_bloc.dart';
-import 'package:icf_app/features/more/more_effect.dart';
-import 'package:icf_app/features/more/more_intent.dart';
-import 'package:icf_app/features/more/more_state.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/icf_badge.dart';
+import 'package:team_basket/core/widgets/icf_card.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/more/more_bloc.dart';
+import 'package:team_basket/features/more/more_effect.dart';
+import 'package:team_basket/features/more/more_intent.dart';
+import 'package:team_basket/features/more/more_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// ICF 모바일 '더보기' 허브 페이지 (스킬 · 경기 규칙 · 앱 설정).

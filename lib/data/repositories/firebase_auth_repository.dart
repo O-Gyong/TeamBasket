@@ -2,10 +2,10 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:icf_app/data/config/auth_config.dart';
-import 'package:icf_app/data/datasources/social_oauth_datasource.dart';
-import 'package:icf_app/domain/entities/auth_user.dart';
-import 'package:icf_app/domain/repositories/auth_repository.dart';
+import 'package:team_basket/data/config/auth_config.dart';
+import 'package:team_basket/data/datasources/social_oauth_datasource.dart';
+import 'package:team_basket/domain/entities/auth_user.dart';
+import 'package:team_basket/domain/repositories/auth_repository.dart';
 
 /// Firebase Auth 기반 [AuthRepository] 구현체.
 ///

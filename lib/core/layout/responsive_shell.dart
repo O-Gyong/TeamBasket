@@ -1,5 +1,5 @@
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 데스크톱 사이드바 ↔ 모바일 하단 탭바 전환 기준 너비 (`AGENTS.md` 규칙).
@@ -249,7 +249,7 @@ class _DesktopSidebar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'ICF Basketball',
+                            'TeamBasket',
                             style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   color: c.textPrimary,

@@ -2,8 +2,8 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:icf_app/domain/entities/media_item.dart';
-import 'package:icf_app/domain/repositories/media_storage_repository.dart';
+import 'package:team_basket/domain/entities/media_item.dart';
+import 'package:team_basket/domain/repositories/media_storage_repository.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 

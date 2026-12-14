@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/entities/auth_user.dart';
+import 'package:team_basket/domain/entities/auth_user.dart';
 
 /// 소셜 로그인 클라이언트 설정.
 ///
@@ -34,7 +34,7 @@ class AuthConfig {
     );
   }
 
-  static const defaultCallbackScheme = 'icfapp';
+  static const defaultCallbackScheme = 'teambasket';
   static const defaultFunctionsRegion = 'asia-northeast3';
 
   /// 개발용: `--dart-define=SKIP_AUTH=true`면 로그인 게이트를 건너뛰고 바로 홈으로 진입합니다.
@@ -53,7 +53,7 @@ class AuthConfig {
   final String googleServerClientId;
 
   /// Android에서 카카오/네이버가 돌려보낼 HTTPS 주소
-  /// (Cloud Functions `oauthRedirect` → `icfapp://oauth?...` 로 중계).
+  /// (Cloud Functions `oauthRedirect` → `teambasket://oauth?...` 로 중계).
   final String nativeRedirectUri;
 
   /// Android 앱으로 복귀할 커스텀 스킴 (`AndroidManifest.xml`과 일치해야 함).

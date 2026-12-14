@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Hex 색상 문자열(`#08541c` 등)을 Flutter [Color]로 안전하게 변환합니다.

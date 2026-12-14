@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/widgets/icf_card.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/auth/auth_bloc.dart';
-import 'package:icf_app/features/auth/auth_intent.dart';
-import 'package:icf_app/features/auth/auth_state.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/icf_card.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/auth/auth_bloc.dart';
+import 'package:team_basket/features/auth/auth_intent.dart';
+import 'package:team_basket/features/auth/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 로그아웃 확인 다이얼로그를 띄우고, 확인 시 [AuthSignOutRequested]를 전달합니다.

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/usecases/compute_dashboard_summary.dart';
+import 'package:team_basket/domain/usecases/compute_dashboard_summary.dart';
 
 /// 대시보드 MVI 단일 불변 UI 상태.
 class DashboardState extends Equatable {

@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// 인증 사용자 액션 및 시스템 이벤트.
 sealed class AuthIntent {

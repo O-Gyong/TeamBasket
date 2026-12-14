@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:icf_app/domain/entities/default_data.dart';
+import 'package:team_basket/domain/entities/default_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// `SharedPreferences` 기반 오프라인 우선 로컬 캐시 데이터소스.

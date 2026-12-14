@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/entities/auth_user.dart';
+import 'package:team_basket/domain/entities/auth_user.dart';
 
 /// 소셜 로그인 / 로그아웃 도메인 Repository 인터페이스.
 ///

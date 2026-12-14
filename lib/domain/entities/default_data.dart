@@ -1,7 +1,7 @@
-import 'package:icf_app/domain/entities/lineup_quarter.dart';
-import 'package:icf_app/domain/entities/rule_item.dart';
-import 'package:icf_app/domain/entities/skill_item.dart';
-import 'package:icf_app/domain/entities/tactic_item.dart';
+import 'package:team_basket/domain/entities/lineup_quarter.dart';
+import 'package:team_basket/domain/entities/rule_item.dart';
+import 'package:team_basket/domain/entities/skill_item.dart';
+import 'package:team_basket/domain/entities/tactic_item.dart';
 
 /// Firestore `icf-data` 컬렉션의 6개 고정 문서 키 (`js/data.js` `DATA_KEYS` 1:1 매핑).
 enum IcfDataKey {

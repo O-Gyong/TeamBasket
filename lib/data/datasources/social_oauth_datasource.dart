@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
-import 'package:icf_app/data/config/auth_config.dart';
-import 'package:icf_app/domain/entities/auth_user.dart';
+import 'package:team_basket/data/config/auth_config.dart';
+import 'package:team_basket/domain/entities/auth_user.dart';
 
 /// 브라우저 인증 창을 띄우고 최종 콜백 URL을 돌려주는 함수 (테스트 주입용).
 typedef WebAuthLauncher = Future<String> Function({
@@ -30,7 +30,7 @@ class OAuthAuthorization {
 /// 카카오/네이버 OAuth 2.0 인가 코드(Authorization Code) 흐름 데이터소스.
 ///
 /// - Web: 같은 출처의 `auth.html`로 돌아와 `postMessage`로 결과 전달
-/// - Android: Cloud Functions `oauthRedirect`(HTTPS)가 `icfapp://oauth?...`로 중계
+/// - Android: Cloud Functions `oauthRedirect`(HTTPS)가 `teambasket://oauth?...`로 중계
 ///
 /// 받은 인가 코드는 앱에서 토큰으로 바꾸지 않고 Cloud Functions에 넘깁니다
 /// (client secret이 앱에 들어가지 않도록).

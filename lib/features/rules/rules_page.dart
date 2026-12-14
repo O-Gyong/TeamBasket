@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/widgets/icf_badge.dart';
-import 'package:icf_app/core/widgets/icf_card.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/rules/rules_bloc.dart';
-import 'package:icf_app/features/rules/rules_effect.dart';
-import 'package:icf_app/features/rules/rules_intent.dart';
-import 'package:icf_app/features/rules/rules_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/icf_badge.dart';
+import 'package:team_basket/core/widgets/icf_card.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/rules/rules_bloc.dart';
+import 'package:team_basket/features/rules/rules_effect.dart';
+import 'package:team_basket/features/rules/rules_intent.dart';
+import 'package:team_basket/features/rules/rules_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// ICF 경기 규칙 탭 MVI 진입 페이지 (`index.html #rules` 1:1 포팅).

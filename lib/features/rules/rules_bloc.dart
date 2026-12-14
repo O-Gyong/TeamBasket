@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/rules/rules_effect.dart';
-import 'package:icf_app/features/rules/rules_intent.dart';
-import 'package:icf_app/features/rules/rules_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/rules/rules_effect.dart';
+import 'package:team_basket/features/rules/rules_intent.dart';
+import 'package:team_basket/features/rules/rules_state.dart';
 
 /// 경기 규칙 탭 MVI Bloc (Domain Repository만 의존 — Data/Firebase 직접 의존 0건).
 class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {

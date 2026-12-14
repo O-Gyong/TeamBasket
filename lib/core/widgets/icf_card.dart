@@ -1,4 +1,4 @@
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// ICF 디자인 시스템 공통 카드 위젯 (둥근 22px 모서리, 테두리, 소프트 그림자).

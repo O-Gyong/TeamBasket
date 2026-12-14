@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/entities.dart';
+import 'package:team_basket/domain/entities/entities.dart';
 
 const List<String> _koreanWeekdays = ['월', '화', '수', '목', '금', '토', '일'];
 

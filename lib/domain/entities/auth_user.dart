@@ -36,7 +36,7 @@ class AuthUser extends Equatable {
   String get nameOrDefault {
     final name = displayName?.trim();
     if (name != null && name.isNotEmpty) return name;
-    return provider == null ? 'ICF 팀원' : '${provider!.label} 사용자';
+    return provider == null ? '팀원' : '${provider!.label} 사용자';
   }
 
   @override

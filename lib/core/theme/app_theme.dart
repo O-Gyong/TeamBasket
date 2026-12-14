@@ -1,4 +1,4 @@
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// ICF 라이트/다크 Material 3 테마 빌더.

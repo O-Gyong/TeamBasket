@@ -7,7 +7,7 @@ enum IcfTab {
     navLabel: '대시보드',
     mobileLabel: '홈',
     title: '대시보드',
-    subtitle: 'ICF 농구 대회 준비 및 활동 요약',
+    subtitle: '농구 대회 준비 및 활동 요약',
     icon: Icons.grid_view_outlined,
     activeIcon: Icons.grid_view_rounded,
   ),

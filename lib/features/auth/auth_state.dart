@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// 로그인 상태.
 enum AuthStatus {

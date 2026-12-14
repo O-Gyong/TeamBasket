@@ -1,5 +1,5 @@
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/domain/entities/icf_snapshot.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/domain/entities/icf_snapshot.dart';
 
 /// 대시보드 사용자 액션 및 시스템 입력 Intent (`sealed class`).
 sealed class DashboardIntent {

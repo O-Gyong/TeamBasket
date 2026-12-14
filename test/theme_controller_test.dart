@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/layout/responsive_shell.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/theme/theme_controller.dart';
+import 'package:team_basket/core/layout/responsive_shell.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/theme/theme_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

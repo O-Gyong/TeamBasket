@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/auth/auth_bloc.dart';
-import 'package:icf_app/features/auth/auth_intent.dart';
-import 'package:icf_app/features/auth/auth_state.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/auth/auth_bloc.dart';
+import 'package:team_basket/features/auth/auth_intent.dart';
+import 'package:team_basket/features/auth/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 소셜 로그인 화면 (구글 · 카카오 · 네이버).
@@ -48,7 +48,7 @@ class LoginPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        'ICF 대회준비',
+                        '팀바스켓',
                         textAlign: TextAlign.center,
                         style: textTheme.headlineSmall?.copyWith(
                           color: c.textPrimary,

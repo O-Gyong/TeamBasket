@@ -1,4 +1,4 @@
-package com.icf.icf_app
+package com.teambasket.app
 
 import io.flutter.embedding.android.FlutterActivity
 

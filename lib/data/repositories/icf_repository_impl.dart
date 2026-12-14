@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:icf_app/data/datasources/firestore_remote_datasource.dart';
-import 'package:icf_app/data/datasources/local_cache_datasource.dart';
-import 'package:icf_app/domain/entities/entities.dart';
-import 'package:icf_app/domain/repositories/icf_repository.dart';
+import 'package:team_basket/data/datasources/firestore_remote_datasource.dart';
+import 'package:team_basket/data/datasources/local_cache_datasource.dart';
+import 'package:team_basket/domain/entities/entities.dart';
+import 'package:team_basket/domain/repositories/icf_repository.dart';
 
 /// [IcfRepository]의 실구현체.
 ///

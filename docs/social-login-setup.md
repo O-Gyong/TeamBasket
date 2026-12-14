@@ -10,7 +10,7 @@
 
 [카카오/네이버]
   앱 ──① 로그인 창(브라우저) ──> 카카오/네이버 ──② code, state ──> 앱
-     (Web: /auth.html 로 복귀, Android: oauthRedirect 함수 → icfapp://oauth 로 복귀)
+     (Web: /auth.html 로 복귀, Android: oauthRedirect 함수 → teambasket://oauth 로 복귀)
   앱 ──③ code 전달 ──> Cloud Functions socialSignIn
                           ├ client secret으로 토큰 교환 (secret은 서버에만 있음)
                           ├ 사용자 프로필 조회
@@ -22,7 +22,7 @@
 |---|---|
 | 앱 설정값 | `config/auth.json` (예시: `config/auth.example.json`, git 제외) |
 | 웹 콜백 페이지 | `web/auth.html` |
-| Android 콜백 | `android/app/src/main/AndroidManifest.xml` (`icfapp` 스킴) |
+| Android 콜백 | `android/app/src/main/AndroidManifest.xml` (`teambasket` 스킴) |
 | 서버 | `functions/src/index.ts`, `functions/src/social.ts` |
 | 서버 설정값 | `functions/.env` (예시: `functions/.env.example`, git 제외) + Secret Manager |
 
@@ -42,7 +42,7 @@
 2. **Authentication > 시작하기**를 누른 뒤 **로그인 방법 > Google**을 사용 설정합니다.
    - 같은 화면의 **웹 SDK 구성 > 웹 클라이언트 ID**를 `GOOGLE_SERVER_CLIENT_ID`로 사용합니다.
    - Identity Platform으로 업그레이드할 필요는 **없습니다** (Custom Token은 기본 Firebase Auth로 동작).
-3. **Android 앱 등록과 SHA-1 등록**: 프로젝트 설정 > 내 앱 > Android 앱(`com.icf.icf_app`) 추가 후 **디지털 지문 추가**
+3. **Android 앱 등록과 SHA-1 등록**: 프로젝트 설정 > 내 앱 > Android 앱(`com.teambasket.app`) 추가 후 **디지털 지문 추가**
    - 등록하면 Android 전용 `appId`(`1:680680923499:android:...`)가 발급됩니다. 현재 `lib/firebase_options.dart`의 `android.appId`는 웹 값을 복사한 **임시 값**이므로, 발급된 값으로 바꾸거나 `flutterfire configure`로 다시 생성하세요. 그대로 두면 Android에서 구글 로그인이 실패할 수 있습니다.
    ```powershell
    keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android
@@ -130,7 +130,7 @@ flutter build apk --debug --dart-define=SKIP_AUTH=true
 | "카카오 토큰 발급 실패 (invalid_client)" | REST API 키 / Client Secret 불일치 또는 Client Secret 비활성 |
 | 네이버 로그인 후 "토큰 발급 실패" | 개발 중 상태에서 테스트 ID 미등록 계정 사용 |
 | "로그인 처리 중 서버 오류" | `firebase functions:log`에서 원인 확인 (대부분 signBlob 권한) |
-| Android에서 로그인 후 앱으로 안 돌아옴 | `OAUTH_NATIVE_REDIRECT_URI` 값, `oauthRedirect` 배포 여부, 매니페스트 스킴(`icfapp`) 확인 |
+| Android에서 로그인 후 앱으로 안 돌아옴 | `OAUTH_NATIVE_REDIRECT_URI` 값, `oauthRedirect` 배포 여부, 매니페스트 스킴(`teambasket`) 확인 |
 | Android 구글 로그인 실패 | SHA-1 미등록 또는 `GOOGLE_SERVER_CLIENT_ID`가 웹 클라이언트 ID가 아님 |
 
 ## 9. 알려진 제약 / 다음 단계

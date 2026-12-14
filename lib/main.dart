@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/core/layout/responsive_shell.dart';
-import 'package:icf_app/core/theme/app_theme.dart';
-import 'package:icf_app/core/theme/theme_controller.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/auth/auth.dart';
-import 'package:icf_app/features/dashboard/dashboard.dart';
-import 'package:icf_app/features/more/more.dart';
-import 'package:icf_app/features/roster/roster.dart';
-import 'package:icf_app/features/rules/rules.dart';
-import 'package:icf_app/features/schedule/schedule.dart';
-import 'package:icf_app/features/skills/skills.dart';
-import 'package:icf_app/features/tactics/tactics.dart';
-import 'package:icf_app/firebase_options.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/core/layout/responsive_shell.dart';
+import 'package:team_basket/core/theme/app_theme.dart';
+import 'package:team_basket/core/theme/theme_controller.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/auth/auth.dart';
+import 'package:team_basket/features/dashboard/dashboard.dart';
+import 'package:team_basket/features/more/more.dart';
+import 'package:team_basket/features/roster/roster.dart';
+import 'package:team_basket/features/rules/rules.dart';
+import 'package:team_basket/features/schedule/schedule.dart';
+import 'package:team_basket/features/skills/skills.dart';
+import 'package:team_basket/features/tactics/tactics.dart';
+import 'package:team_basket/firebase_options.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
@@ -168,7 +168,7 @@ class _IcfAppState extends State<IcfApp> {
         listenable: _themeController,
         builder: (context, _) {
           return MaterialApp(
-            title: 'ICF 대회준비',
+            title: '팀바스켓',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),

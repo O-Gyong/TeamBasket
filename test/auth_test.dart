@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/theme/theme_controller.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/auth/auth.dart';
-import 'package:icf_app/main.dart';
+import 'package:team_basket/core/theme/theme_controller.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/auth/auth.dart';
+import 'package:team_basket/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,28 +130,28 @@ void main() {
 
       expect(
         ds.parseCallback(
-          'icfapp://oauth?code=abc&state=s1',
+          'teambasket://oauth?code=abc&state=s1',
           expectedState: 's1',
         ),
         'abc',
       );
       expect(
         () => ds.parseCallback(
-          'icfapp://oauth?code=abc&state=forged',
+          'teambasket://oauth?code=abc&state=forged',
           expectedState: 's1',
         ),
         throwsA(isA<AuthFailureException>()),
       );
       expect(
         () => ds.parseCallback(
-          'icfapp://oauth?error=access_denied&state=s1',
+          'teambasket://oauth?error=access_denied&state=s1',
           expectedState: 's1',
         ),
         throwsA(isA<AuthCancelledException>()),
       );
       expect(
         () => ds.parseCallback(
-          'icfapp://oauth?error=invalid_request&error_description=bad',
+          'teambasket://oauth?error=invalid_request&error_description=bad',
           expectedState: 's1',
         ),
         throwsA(
@@ -163,7 +163,7 @@ void main() {
         ),
       );
       expect(
-        () => ds.parseCallback('icfapp://oauth?state=s1', expectedState: 's1'),
+        () => ds.parseCallback('teambasket://oauth?state=s1', expectedState: 's1'),
         throwsA(isA<AuthFailureException>()),
       );
     });
@@ -179,7 +179,7 @@ void main() {
           launchedUrl = url;
           launchedScheme = callbackUrlScheme;
           final state = Uri.parse(url).queryParameters['state'];
-          return 'icfapp://oauth?code=the-code&state=$state';
+          return 'teambasket://oauth?code=the-code&state=$state';
         },
       );
 
@@ -188,7 +188,7 @@ void main() {
       expect(result.code, 'the-code');
       expect(result.state, hasLength(32));
       expect(result.redirectUri, 'https://fn.example.com/oauthRedirect');
-      expect(launchedScheme, 'icfapp');
+      expect(launchedScheme, 'teambasket');
       expect(Uri.parse(launchedUrl!).queryParameters['state'], result.state);
     });
 

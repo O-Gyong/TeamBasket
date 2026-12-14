@@ -1,7 +1,7 @@
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/widgets/link_input_list.dart';
-import 'package:icf_app/core/widgets/media_preview_grid.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/link_input_list.dart';
+import 'package:team_basket/core/widgets/media_preview_grid.dart';
+import 'package:team_basket/domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 스킬 추가/수정 모달 다이얼로그 (`index.html #skill-modal` 1:1 포팅).

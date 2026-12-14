@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/auth/auth_effect.dart';
-import 'package:icf_app/features/auth/auth_intent.dart';
-import 'package:icf_app/features/auth/auth_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/auth/auth_effect.dart';
+import 'package:team_basket/features/auth/auth_intent.dart';
+import 'package:team_basket/features/auth/auth_state.dart';
 
 /// 앱 전역 인증 MVI Bloc (Domain [AuthRepository]만 의존).
 class AuthBloc extends MviBloc<AuthIntent, AuthState, AuthEffect> {

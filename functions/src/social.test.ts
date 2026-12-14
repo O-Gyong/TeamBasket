@@ -222,19 +222,19 @@ describe("fetchNaverProfile", () => {
 
 describe("buildAppCallbackUrl", () => {
   it("forwards only known OAuth keys to the app scheme", () => {
-    const url = buildAppCallbackUrl("icfapp", {
+    const url = buildAppCallbackUrl("teambasket", {
       code: "a b&c",
       state: "s1",
       evil: "x",
       error: ["array-is-ignored"],
     });
-    assert.equal(url, "icfapp://oauth?code=a+b%26c&state=s1");
+    assert.equal(url, "teambasket://oauth?code=a+b%26c&state=s1");
   });
 
   it("forwards provider errors so the app can show them", () => {
     assert.equal(
-      buildAppCallbackUrl("icfapp", { error: "access_denied", error_description: "User denied" }),
-      "icfapp://oauth?error=access_denied&error_description=User+denied",
+      buildAppCallbackUrl("teambasket", { error: "access_denied", error_description: "User denied" }),
+      "teambasket://oauth?error=access_denied&error_description=User+denied",
     );
   });
 

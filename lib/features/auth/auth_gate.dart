@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/features/auth/auth_bloc.dart';
-import 'package:icf_app/features/auth/auth_effect.dart';
-import 'package:icf_app/features/auth/auth_state.dart';
-import 'package:icf_app/features/auth/login_page.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/features/auth/auth_bloc.dart';
+import 'package:team_basket/features/auth/auth_effect.dart';
+import 'package:team_basket/features/auth/auth_state.dart';
+import 'package:team_basket/features/auth/login_page.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 로그인 상태에 따라 스플래시 / 로그인 화면 / 앱 본문을 전환하는 게이트.

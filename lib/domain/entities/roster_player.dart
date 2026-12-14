@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/media_item.dart';
+import 'package:team_basket/domain/entities/media_item.dart';
 
 /// Firestore `icf-data/roster` 도메인 엔티티.
 class RosterPlayer extends Equatable {

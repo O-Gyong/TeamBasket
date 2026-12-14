@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:icf_app/domain/entities/entities.dart';
+import 'package:team_basket/domain/entities/entities.dart';
 
 /// Firestore `icf-data` 원격 데이터소스 추상 인터페이스.
 abstract interface class IcfRemoteDataSource {

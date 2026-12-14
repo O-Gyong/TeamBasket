@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/entities/entities.dart';
+import 'package:team_basket/domain/entities/entities.dart';
 
 /// ICF 6개 데이터 컬렉션에 대한 도메인 Repository 추상 인터페이스.
 ///

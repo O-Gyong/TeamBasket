@@ -3,6 +3,6 @@
   "NAVER_CLIENT_ID": "네이버 개발자센터 > 내 애플리케이션 > Client ID",
   "GOOGLE_SERVER_CLIENT_ID": "Firebase 콘솔 > Authentication > Google > 웹 클라이언트 ID (xxxx.apps.googleusercontent.com)",
   "OAUTH_NATIVE_REDIRECT_URI": "https://asia-northeast3-icf-inchangfriend.cloudfunctions.net/oauthRedirect",
-  "OAUTH_CALLBACK_SCHEME": "icfapp",
+  "OAUTH_CALLBACK_SCHEME": "teambasket",
   "FUNCTIONS_REGION": "asia-northeast3"
 }

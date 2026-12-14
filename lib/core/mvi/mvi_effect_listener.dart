@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi_bloc.dart';
+import 'package:team_basket/core/mvi/mvi_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [MviBloc.effects] 스트림을 구독해 일회성 사이드 이펙트를 처리하는 위젯.

@@ -1,4 +1,4 @@
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// 전술보드 탭 일회성 사이드 이펙트 (`sealed class`).
 sealed class TacticsEffect {
