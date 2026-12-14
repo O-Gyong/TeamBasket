@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/skill_item.dart';
+import 'package:team_basket/domain/entities/skill_item.dart';
 
 /// 카테고리별 스킬 그룹 모델.
 class SkillCategoryGroup extends Equatable {

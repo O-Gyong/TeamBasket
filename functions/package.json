@@ -1,0 +1,23 @@
+{
+  "name": "teambasket-functions",
+  "private": true,
+  "description": "팀바스켓 소셜 로그인(카카오·네이버) Custom Token 발급 Cloud Functions",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test \"lib/**/*.test.js\"",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  }
+}

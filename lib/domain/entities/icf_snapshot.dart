@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/default_data.dart';
-import 'package:icf_app/domain/entities/lineup_quarter.dart';
-import 'package:icf_app/domain/entities/roster_player.dart';
-import 'package:icf_app/domain/entities/rule_item.dart';
-import 'package:icf_app/domain/entities/schedule_game.dart';
-import 'package:icf_app/domain/entities/skill_item.dart';
-import 'package:icf_app/domain/entities/tactic_item.dart';
+import 'package:team_basket/domain/entities/default_data.dart';
+import 'package:team_basket/domain/entities/lineup_quarter.dart';
+import 'package:team_basket/domain/entities/roster_player.dart';
+import 'package:team_basket/domain/entities/rule_item.dart';
+import 'package:team_basket/domain/entities/schedule_game.dart';
+import 'package:team_basket/domain/entities/skill_item.dart';
+import 'package:team_basket/domain/entities/tactic_item.dart';
 
 /// ICF 6개 컬렉션과 동기화 상태를 담는 단일 불변 도메인 스냅샷.
 class IcfSnapshot extends Equatable {

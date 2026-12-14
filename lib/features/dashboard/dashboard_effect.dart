@@ -1,4 +1,4 @@
-import 'package:icf_app/core/layout/nav_tab.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
 
 /// 대시보드 일회성 사이드 이펙트 (`sealed class`).
 sealed class DashboardEffect {

@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/media_item.dart';
+import 'package:team_basket/domain/entities/media_item.dart';
 
 /// Firestore `icf-data/skills` 도메인 엔티티.
 class SkillItem extends Equatable {

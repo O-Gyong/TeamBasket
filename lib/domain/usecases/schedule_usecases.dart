@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/schedule_game.dart';
-import 'package:icf_app/domain/usecases/compute_dashboard_summary.dart';
+import 'package:team_basket/domain/entities/schedule_game.dart';
+import 'package:team_basket/domain/usecases/compute_dashboard_summary.dart';
 
 /// 대회 일정 필터 유형 (`index.html` `.filter-btn` 1:1 매핑).
 enum ScheduleFilter {

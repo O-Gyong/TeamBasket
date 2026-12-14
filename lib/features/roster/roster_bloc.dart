@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/roster/roster_effect.dart';
-import 'package:icf_app/features/roster/roster_intent.dart';
-import 'package:icf_app/features/roster/roster_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/roster/roster_effect.dart';
+import 'package:team_basket/features/roster/roster_intent.dart';
+import 'package:team_basket/features/roster/roster_state.dart';
 
 /// 팀 로스터 탭 MVI Bloc (Domain Repository만 의존 — Data/Firebase 직접 의존 0건).
 class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {

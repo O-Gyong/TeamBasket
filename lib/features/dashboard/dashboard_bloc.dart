@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/dashboard/dashboard_effect.dart';
-import 'package:icf_app/features/dashboard/dashboard_intent.dart';
-import 'package:icf_app/features/dashboard/dashboard_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/dashboard/dashboard_effect.dart';
+import 'package:team_basket/features/dashboard/dashboard_intent.dart';
+import 'package:team_basket/features/dashboard/dashboard_state.dart';
 
 /// 대시보드 MVI Bloc (Domain Repository + UseCase만 의존 — Data/Firebase 직접 의존 0건).
 class DashboardBloc

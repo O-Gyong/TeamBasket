@@ -1,5 +1,5 @@
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// '더보기' 탭 사용자 액션 및 시스템 이벤트.
 sealed class MoreIntent {

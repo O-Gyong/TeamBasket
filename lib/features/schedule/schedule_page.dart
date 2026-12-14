@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/core/widgets/icf_badge.dart';
-import 'package:icf_app/core/widgets/icf_card.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/schedule/schedule_bloc.dart';
-import 'package:icf_app/features/schedule/schedule_effect.dart';
-import 'package:icf_app/features/schedule/schedule_form_dialog.dart';
-import 'package:icf_app/features/schedule/schedule_intent.dart';
-import 'package:icf_app/features/schedule/schedule_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/icf_badge.dart';
+import 'package:team_basket/core/widgets/icf_card.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/schedule/schedule_bloc.dart';
+import 'package:team_basket/features/schedule/schedule_effect.dart';
+import 'package:team_basket/features/schedule/schedule_form_dialog.dart';
+import 'package:team_basket/features/schedule/schedule_intent.dart';
+import 'package:team_basket/features/schedule/schedule_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 

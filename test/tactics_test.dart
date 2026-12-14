@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/theme/app_theme.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/tactics/tactics.dart';
+import 'package:team_basket/core/theme/app_theme.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/tactics/tactics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

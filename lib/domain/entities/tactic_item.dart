@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/entities/media_item.dart';
+import 'package:team_basket/domain/entities/media_item.dart';
 
 /// 전술보드 내 퍼센트 좌표 (`0~100`).
 class CourtPoint extends Equatable {

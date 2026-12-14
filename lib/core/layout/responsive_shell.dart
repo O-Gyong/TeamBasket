@@ -1,5 +1,5 @@
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 데스크톱 사이드바 ↔ 모바일 하단 탭바 전환 기준 너비 (`AGENTS.md` 규칙).
@@ -24,6 +24,7 @@ class ResponsiveShell extends StatelessWidget {
     required this.isDark,
     required this.onToggleTheme,
     required this.child,
+    this.sidebarFooter,
     this.today,
   });
 
@@ -33,6 +34,9 @@ class ResponsiveShell extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final Widget child;
   final DateTime? today;
+
+  /// 데스크톱 사이드바 하단 영역 (예: 계정 정보). `null`이면 기본 팀 정보 표시.
+  final Widget? sidebarFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +55,7 @@ class ResponsiveShell extends StatelessWidget {
                 _DesktopSidebar(
                   currentTab: currentTab,
                   onTabSelected: onTabSelected,
+                  footer: sidebarFooter,
                 ),
                 Expanded(
                   child: Column(
@@ -140,10 +145,12 @@ class _DesktopSidebar extends StatelessWidget {
   const _DesktopSidebar({
     required this.currentTab,
     required this.onTabSelected,
+    this.footer,
   });
 
   final IcfTab currentTab;
   final ValueChanged<IcfTab> onTabSelected;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -219,42 +226,45 @@ class _DesktopSidebar extends StatelessWidget {
               color: c.bg,
               border: Border(top: BorderSide(color: c.border)),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c.surfaceHover,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.sports_basketball_rounded,
-                    size: 20,
-                    color: c.primary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'ICF Basketball',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: c.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+            child:
+                footer ??
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: c.surfaceHover,
+                        shape: BoxShape.circle,
                       ),
-                      Text(
-                        '대회 준비 워크스페이스',
-                        style: Theme.of(context).textTheme.bodySmall,
+                      child: Icon(
+                        Icons.sports_basketball_rounded,
+                        size: 20,
+                        color: c.primary,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'TeamBasket',
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  color: c.textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          Text(
+                            '대회 준비 워크스페이스',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
           ),
         ],
       ),

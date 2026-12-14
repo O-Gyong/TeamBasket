@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/tactics/tactics_effect.dart';
-import 'package:icf_app/features/tactics/tactics_intent.dart';
-import 'package:icf_app/features/tactics/tactics_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/tactics/tactics_effect.dart';
+import 'package:team_basket/features/tactics/tactics_intent.dart';
+import 'package:team_basket/features/tactics/tactics_state.dart';
 
 /// 인터랙티브 전술보드 MVI Bloc (Domain Repository + UseCase만 의존 — Data/Firebase 직접 의존 0건).
 class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {

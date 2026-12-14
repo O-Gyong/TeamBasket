@@ -1,4 +1,4 @@
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 스킬·전술 등록/수정 모달에서 사용하는 복수 참고 링크 입력 위젯.

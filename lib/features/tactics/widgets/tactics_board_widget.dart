@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/tactics/tactics_bloc.dart';
-import 'package:icf_app/features/tactics/tactics_intent.dart';
-import 'package:icf_app/features/tactics/tactics_state.dart';
-import 'package:icf_app/features/tactics/widgets/court_painter.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/tactics/tactics_bloc.dart';
+import 'package:team_basket/features/tactics/tactics_intent.dart';
+import 'package:team_basket/features/tactics/tactics_state.dart';
+import 'package:team_basket/features/tactics/widgets/court_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 인터랙티브 전술보드 캔버스 + 플로팅 툴바 + 그리기 옵션 + 뷰 설정 + 구역 서랍 위젯.

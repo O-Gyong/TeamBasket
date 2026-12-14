@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/theme/app_theme.dart';
-import 'package:icf_app/core/theme/theme_controller.dart';
-import 'package:icf_app/core/widgets/icf_badge.dart';
-import 'package:icf_app/core/widgets/icf_card.dart';
-import 'package:icf_app/core/widgets/link_input_list.dart';
-import 'package:icf_app/core/widgets/media_preview_grid.dart';
-import 'package:icf_app/main.dart';
+import 'package:team_basket/core/theme/app_theme.dart';
+import 'package:team_basket/core/theme/theme_controller.dart';
+import 'package:team_basket/core/widgets/icf_badge.dart';
+import 'package:team_basket/core/widgets/icf_card.dart';
+import 'package:team_basket/core/widgets/link_input_list.dart';
+import 'package:team_basket/core/widgets/media_preview_grid.dart';
+import 'package:team_basket/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

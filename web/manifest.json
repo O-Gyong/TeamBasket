@@ -1,11 +1,11 @@
 {
-    "name": "ICF 대회준비",
-    "short_name": "ICF",
+    "name": "팀바스켓",
+    "short_name": "팀바스켓",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F5F6F8",
     "theme_color": "#FF6B00",
-    "description": "ICF 농구팀 대회 준비 Flutter Web & Android 앱",
+    "description": "팀바스켓 - 농구 팀 관리 & 전술보드",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

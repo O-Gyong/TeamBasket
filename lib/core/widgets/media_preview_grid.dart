@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:icf_app/core/theme/app_colors.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 

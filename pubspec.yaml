@@ -1,5 +1,5 @@
-name: icf_app
-description: "ICF 농구팀 대회 준비 Flutter Web & Android 앱"
+name: team_basket
+description: "팀바스켓 - 농구 팀 관리 & 전술보드 Flutter Web & Android 앱"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -45,6 +45,10 @@ dependencies:
   image: ^4.13.1
   flutter_bloc: ^9.1.2
   equatable: ^3.0.0
+  firebase_auth: ^7.1.0
+  cloud_functions: ^7.1.0
+  google_sign_in: ^7.2.0
+  flutter_web_auth_2: ^6.1.0
 
 dev_dependencies:
   flutter_test:

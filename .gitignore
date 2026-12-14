@@ -17,7 +17,16 @@ migrate_working_dir/
 # Environment / secrets
 .env
 .env.*
+!functions/.env.example
 *.local
+config/auth.json
+
+# Firebase CLI / Cloud Functions
+.firebase/
+firebase-debug.log
+functions/node_modules/
+functions/lib/
+functions/.secret.local
 scratch/
 
 # IntelliJ / Android Studio / VS Code

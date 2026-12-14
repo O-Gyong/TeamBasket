@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/more/more.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/more/more.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

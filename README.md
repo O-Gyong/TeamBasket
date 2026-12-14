@@ -1,6 +1,6 @@
-# 🏀 ICF 대회준비 (Flutter Web & Android)
+# 🏀 팀바스켓 TeamBasket (Flutter Web & Android)
 
-ICF 농구팀 대회 준비 앱의 **Flutter 멀티플랫폼(Web + Android)** 전환 브랜치(`flutter`)입니다.  
+농구 팀 관리 & 전술보드 앱 **팀바스켓(TeamBasket)**의 Flutter 멀티플랫폼(Web + Android) 프로젝트입니다. ICF 팀 전용 웹 앱을 Flutter로 전환한 뒤, 누구나 팀을 만들어 쓰는 공개 앱으로 확장 중입니다.  
 기존 HTML/JS 웹 앱(`main` 브랜치, `c:\AI Project\ICF`)의 모든 기능과 Firebase(`icf-inchangfriend`) 데이터 구조를 100% 호환 유지하면서 웹과 안드로이드 앱을 단일 코드베이스로 제공합니다.
 
 ## 워크트리 구조
@@ -31,4 +31,17 @@ flutter run -d chrome
 # Android 실행 / APK 빌드
 flutter run -d android
 flutter build apk --release
+```
+
+## 소셜 로그인 (구글 · 카카오 · 네이버)
+
+카카오·네이버는 Cloud Functions(`functions/`)가 발급하는 Firebase Custom Token으로 로그인합니다.
+콘솔 설정, 키 입력, 함수 배포 절차는 [docs/social-login-setup.md](docs/social-login-setup.md)를 참고하세요.
+
+```powershell
+# 로그인 키를 넣어 실행 (config/auth.example.json → config/auth.json 복사 후 값 입력)
+flutter run -d chrome --web-port 5000 --dart-define-from-file=config/auth.json
+
+# 키 설정 전 화면만 확인 (개발용, debug/profile 빌드에서만 동작)
+flutter run -d chrome --dart-define=SKIP_AUTH=true
 ```

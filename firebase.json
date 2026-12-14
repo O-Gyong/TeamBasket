@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "src", "**/*.test.js", "**/*.test.js.map"],
+      "predeploy": ["npm --prefix functions run build"]
+    }
+  ]
+}

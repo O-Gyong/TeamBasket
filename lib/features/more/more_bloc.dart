@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:icf_app/core/mvi/mvi.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/more/more_effect.dart';
-import 'package:icf_app/features/more/more_intent.dart';
-import 'package:icf_app/features/more/more_state.dart';
+import 'package:team_basket/core/mvi/mvi.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/more/more_effect.dart';
+import 'package:team_basket/features/more/more_intent.dart';
+import 'package:team_basket/features/more/more_state.dart';
 
 /// '더보기' 허브 MVI Bloc (Domain Repository만 의존).
 class MoreBloc extends MviBloc<MoreIntent, MoreState, MoreEffect> {

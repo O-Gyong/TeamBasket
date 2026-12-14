@@ -1,5 +1,5 @@
-import 'package:icf_app/core/theme/app_colors.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/domain/domain.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 경기 일정 등록/수정 모달 다이얼로그 (`index.html #schedule-modal` 1:1 포팅).

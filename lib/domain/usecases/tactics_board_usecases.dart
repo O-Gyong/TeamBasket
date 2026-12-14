@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:icf_app/domain/entities/entities.dart';
+import 'package:team_basket/domain/entities/entities.dart';
 
 /// 전술보드 조작 모드 3종 (`move` / `draw` / `erase`).
 enum BoardToolMode { move, draw, erase }

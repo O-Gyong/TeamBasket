@@ -98,8 +98,13 @@ lib/
     ├── skills/
     ├── rules/
     ├── roster/
+    ├── auth/                  # 소셜 로그인(구글·카카오·네이버) 게이트, 로그인 화면, 계정 위젯
     └── more/                  # 모바일 하단 '더보기' 허브 (스킬·경기 규칙·설정)
+
+functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급
 ```
+
+- **소셜 로그인 비밀값**: 카카오·네이버 client secret은 앱 코드·`config/auth.json`에 절대 넣지 않고 Cloud Functions Secret Manager에만 둡니다 (설정 절차: `docs/social-login-setup.md`).
 
 ## 6. 검증 기준 (작업 완료 전 필수)
 

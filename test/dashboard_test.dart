@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:icf_app/core/layout/nav_tab.dart';
-import 'package:icf_app/core/theme/theme_controller.dart';
-import 'package:icf_app/data/data.dart';
-import 'package:icf_app/domain/domain.dart';
-import 'package:icf_app/features/dashboard/dashboard.dart';
-import 'package:icf_app/main.dart';
+import 'package:team_basket/core/layout/nav_tab.dart';
+import 'package:team_basket/core/theme/theme_controller.dart';
+import 'package:team_basket/data/data.dart';
+import 'package:team_basket/domain/domain.dart';
+import 'package:team_basket/features/dashboard/dashboard.dart';
+import 'package:team_basket/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

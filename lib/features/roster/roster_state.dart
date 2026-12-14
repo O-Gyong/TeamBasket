@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:icf_app/domain/domain.dart';
+import 'package:team_basket/domain/domain.dart';
 
 /// 팀 로스터 탭 MVI 단일 불변 UI 상태.
 class RosterState extends Equatable {

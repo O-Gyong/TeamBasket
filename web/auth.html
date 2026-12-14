@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>ICF 로그인</title>
+</head>
+<body>
+  <p>로그인이 완료되었습니다. 창이 자동으로 닫히지 않으면 직접 닫아 주세요.</p>
+  <script>
+    // flutter_web_auth_2: 카카오/네이버가 돌려준 콜백 URL(code, state)을 앱 창으로 전달합니다.
+    (function () {
+      const message = { 'flutter-web-auth-2': window.location.href };
+      if (window.opener) {
+        window.opener.postMessage(message, window.location.origin);
+        window.close();
+      } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage(message, window.location.origin);
+      } else {
+        localStorage.setItem('flutter-web-auth-2', window.location.href);
+        window.close();
+      }
+    })();
+  </script>
+</body>
+</html>
