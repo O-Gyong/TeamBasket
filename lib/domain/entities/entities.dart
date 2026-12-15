@@ -9,3 +9,6 @@ export 'schedule_game.dart';
 export 'skill_item.dart';
 export 'tactic_item.dart';
 export 'team_data_key.dart';
+export 'join_request.dart';
+export 'team.dart';
+export 'user_profile.dart';
