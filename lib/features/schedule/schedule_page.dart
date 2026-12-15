@@ -30,7 +30,7 @@ class SchedulePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<ScheduleBloc>(
       create: (context) =>
-          ScheduleBloc(repository: context.read<IcfRepository>(), now: now)
+          ScheduleBloc(repository: context.read<TeamDataRepository>(), now: now)
             ..dispatch(const ScheduleStarted()),
       child: MviEffectListener<ScheduleBloc, ScheduleEffect>(
         onEffect: (context, effect) async {

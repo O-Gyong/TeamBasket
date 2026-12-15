@@ -5,6 +5,8 @@ import 'package:team_basket/domain/domain.dart';
 import 'package:team_basket/features/more/more.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/team_data_fixtures.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -49,14 +51,14 @@ void main() {
     test(
       'reflects skill progress, rules count, and emits navigation effect',
       () async {
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
 
-        await repo.saveSkills(const [
+        await replaceItems(repo, TeamDataKey.skills, const [
           SkillItem(id: 's1', category: '드리블', name: '크로스오버', checked: true),
           SkillItem(id: 's2', category: '슈팅', name: '캐치앤슛', checked: false),
         ]);
-        await repo.saveRules(const [
+        await replaceItems(repo, TeamDataKey.rules, const [
           RuleItem(id: 'r1', title: '쿼터 7분', desc: '막판 1분 데드타임'),
         ]);
 

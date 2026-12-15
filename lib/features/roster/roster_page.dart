@@ -20,7 +20,7 @@ class RosterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<RosterBloc>(
       create: (context) => RosterBloc(
-        repository: context.read<IcfRepository>(),
+        repository: context.read<TeamDataRepository>(),
         mediaStorageRepository: context.read<MediaStorageRepository>(),
       )..dispatch(const RosterStarted()),
       child: MviEffectListener<RosterBloc, RosterEffect>(

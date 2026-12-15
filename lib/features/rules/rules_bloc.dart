@@ -9,7 +9,7 @@ import 'package:team_basket/features/rules/rules_state.dart';
 
 /// 경기 규칙 탭 MVI Bloc (Domain Repository만 의존 — Data/Firebase 직접 의존 0건).
 class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {
-  RulesBloc({required IcfRepository repository})
+  RulesBloc({required TeamDataRepository repository})
     : _repository = repository,
       super(
         RulesState(rules: repository.currentSnapshot.rules, isSaving: false),
@@ -21,8 +21,8 @@ class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {
     on<RulesDeleteConfirmed>(_onDeleteConfirmed);
   }
 
-  final IcfRepository _repository;
-  StreamSubscription<IcfSnapshot>? _subscription;
+  final TeamDataRepository _repository;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   Future<void> _onStarted(RulesStarted event, Emitter<RulesState> emit) async {
     emit(state.copyWith(rules: _repository.currentSnapshot.rules));
@@ -58,12 +58,12 @@ class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {
     emit(state.copyWith(isSaving: true));
     try {
       final newRule = RuleItem(
-        id: 'u_${DateTime.now().millisecondsSinceEpoch}',
+        id: _repository.newItemId(),
         title: title,
         desc: desc,
       );
       final next = List<RuleItem>.unmodifiable([...state.rules, newRule]);
-      await _repository.saveRules(next);
+      await _repository.upsertItem(newRule);
       emit(state.copyWith(rules: next, isSaving: false));
       emitEffect(const RulesClearInputEffect());
       emitEffect(const RulesShowMessageEffect('로컬 규칙이 추가되었습니다.'));
@@ -89,7 +89,7 @@ class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {
       final next = state.rules
           .where((r) => r.id != event.ruleId)
           .toList(growable: false);
-      await _repository.saveRules(next);
+      await _repository.deleteItem(TeamDataKey.rules, event.ruleId);
       emit(state.copyWith(rules: next, isSaving: false));
       emitEffect(const RulesShowMessageEffect('로컬 규칙이 삭제되었습니다.'));
     } catch (e) {

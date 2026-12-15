@@ -7,6 +7,8 @@ import 'package:team_basket/features/schedule/schedule.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/team_data_fixtures.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -166,10 +168,10 @@ void main() {
 
   group('ScheduleBloc MVI tests', () {
     test('auto-finishes past games on start, supports CRUD, filter, and map effect', () async {
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
 
-      await repo.saveSchedule(const [
+      await replaceItems(repo, TeamDataKey.schedule, const [
         ScheduleGame(
           id: 's_past',
           opponent: '어제팀',
@@ -236,9 +238,9 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
-        await repo.saveSchedule(const [
+        await replaceItems(repo, TeamDataKey.schedule, const [
           ScheduleGame(
             id: 's1',
             opponent: '강남 불스',
@@ -254,7 +256,7 @@ void main() {
 
         Uri? launchedUri;
         await tester.pumpWidget(
-          RepositoryProvider<IcfRepository>.value(
+          RepositoryProvider<TeamDataRepository>.value(
             value: repo,
             child: MaterialApp(
               theme: AppTheme.dark(),
@@ -348,9 +350,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await repo.saveSchedule(const [
+      await replaceItems(repo, TeamDataKey.schedule, const [
         ScheduleGame(
           id: 'm1',
           opponent: '매우 긴 상대 농구팀 이름 테스트',
@@ -362,7 +364,7 @@ void main() {
       ]);
 
       await tester.pumpWidget(
-        RepositoryProvider<IcfRepository>.value(
+        RepositoryProvider<TeamDataRepository>.value(
           value: repo,
           child: MaterialApp(
             theme: AppTheme.light(),

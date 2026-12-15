@@ -1,7 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 
 /// Firestore `icf-data/schedule` 도메인 엔티티.
-class ScheduleGame extends Equatable {
+class ScheduleGame extends Equatable implements TeamDataItem {
   const ScheduleGame({
     required this.id,
     required this.opponent,
@@ -14,7 +15,11 @@ class ScheduleGame extends Equatable {
     this.oppScore,
   });
 
+  @override
   final String id;
+
+  @override
+  TeamDataKey get dataKey => TeamDataKey.schedule;
   final String opponent;
 
   /// `YYYY-MM-DD` 형식 문자열.
@@ -51,6 +56,7 @@ class ScheduleGame extends Equatable {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestoreJson() {
     return <String, dynamic>{
       'id': id,

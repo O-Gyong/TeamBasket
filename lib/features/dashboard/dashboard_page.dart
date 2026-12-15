@@ -28,7 +28,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<DashboardBloc>(
       create: (context) =>
-          DashboardBloc(repository: context.read<IcfRepository>(), now: now)
+          DashboardBloc(repository: context.read<TeamDataRepository>(), now: now)
             ..dispatch(const DashboardStarted()),
       child: MviEffectListener<DashboardBloc, DashboardEffect>(
         onEffect: (_, effect) {

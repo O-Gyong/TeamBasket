@@ -10,6 +10,8 @@ import 'package:team_basket/features/rules/rules.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/team_data_fixtures.dart';
+
 final Uint8List _samplePng = Uint8List.fromList([
   0x89,
   0x50,
@@ -112,9 +114,9 @@ void main() {
 
   group('RulesBloc & RulesPage tests', () {
     test('RulesBloc validates empty inputs, adds, and deletes rules', () async {
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await repo.saveRules(const []);
+      await replaceItems(repo, TeamDataKey.rules, const []);
 
       final bloc = RulesBloc(repository: repo);
       addTearDown(bloc.close);
@@ -149,14 +151,14 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
-        await repo.saveRules(const [
+        await replaceItems(repo, TeamDataKey.rules, const [
           RuleItem(id: 'u1', title: '경기구', desc: '몰텐 BG4550'),
         ]);
 
         await tester.pumpWidget(
-          RepositoryProvider<IcfRepository>.value(
+          RepositoryProvider<TeamDataRepository>.value(
             value: repo,
             child: MaterialApp(
               theme: AppTheme.light(),
@@ -200,9 +202,9 @@ void main() {
     test(
       'RosterBloc sorts players alphabetically and uploads pending media',
       () async {
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
-        await repo.saveRoster(const [
+        await replaceItems(repo, TeamDataKey.roster, const [
           RosterPlayer(
             id: 'r1',
             name: '홍길동',
@@ -269,15 +271,15 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
-        await repo.saveLineups(const [
+        await replaceItems(repo, TeamDataKey.lineups, const [
           LineupQuarter(id: 'q1', quarter: '1쿼터', players: '강백호, 서태웅, 채치수'),
           LineupQuarter(id: 'q2', quarter: '2쿼터', players: '정대만, 송태섭'),
           LineupQuarter(id: 'q3', quarter: '3쿼터', players: ''),
           LineupQuarter(id: 'q4', quarter: '4쿼터', players: '전원 베스트5'),
         ]);
-        await repo.saveRoster([
+        await replaceItems(repo, TeamDataKey.roster, [
           RosterPlayer(
             id: 'p1',
             name: '서태웅',
@@ -298,7 +300,7 @@ void main() {
         await tester.pumpWidget(
           MultiRepositoryProvider(
             providers: [
-              RepositoryProvider<IcfRepository>.value(value: repo),
+              RepositoryProvider<TeamDataRepository>.value(value: repo),
               RepositoryProvider<MediaStorageRepository>.value(
                 value: mediaRepo,
               ),
@@ -365,9 +367,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await repo.saveRoster(const [
+      await replaceItems(repo, TeamDataKey.roster, const [
         RosterPlayer(id: 'p1', name: '강백호', number: '10', position: 'PF'),
         RosterPlayer(id: 'p2', name: '채치수', number: '4', position: 'C'),
       ]);
@@ -375,7 +377,7 @@ void main() {
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
-            RepositoryProvider<IcfRepository>.value(value: repo),
+            RepositoryProvider<TeamDataRepository>.value(value: repo),
             RepositoryProvider<MediaStorageRepository>.value(
               value: _FakeMediaRepo(),
             ),

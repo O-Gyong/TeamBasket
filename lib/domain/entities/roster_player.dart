@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 import 'package:team_basket/domain/entities/media_item.dart';
 
 /// Firestore `icf-data/roster` 도메인 엔티티.
-class RosterPlayer extends Equatable {
+class RosterPlayer extends Equatable implements TeamDataItem {
   const RosterPlayer({
     required this.id,
     required this.name,
@@ -13,7 +14,11 @@ class RosterPlayer extends Equatable {
     this.media = const [],
   });
 
+  @override
   final String id;
+
+  @override
+  TeamDataKey get dataKey => TeamDataKey.roster;
   final String name;
   final String number;
   final String position;
@@ -33,6 +38,7 @@ class RosterPlayer extends Equatable {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestoreJson() {
     return <String, dynamic>{
       'id': id,

@@ -12,7 +12,7 @@ final class ScheduleStarted extends ScheduleIntent {
 final class ScheduleSnapshotUpdated extends ScheduleIntent {
   const ScheduleSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 final class ScheduleFilterChanged extends ScheduleIntent {

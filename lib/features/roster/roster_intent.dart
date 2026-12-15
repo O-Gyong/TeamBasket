@@ -12,7 +12,7 @@ final class RosterStarted extends RosterIntent {
 final class RosterSnapshotUpdated extends RosterIntent {
   const RosterSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 final class RosterOpenCreateModalRequested extends RosterIntent {

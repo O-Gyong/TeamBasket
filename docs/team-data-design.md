@@ -178,7 +178,9 @@ image/<timestamp>_<random>.<ext>                 # 레거시(icf-data), 동결
 
 A의 구현 비용은 낮지만, 팀원 여럿이 동시에 쓰는 공개 앱에서 **덮어쓰기 유실**은 받아들일 수 없으므로 **B를 채택**합니다. 읽기 비용은 Firestore 오프라인 캐시(`persistenceEnabled`)와 로컬 캐시로 흡수합니다.
 
-Repository 인터페이스 변화 방향(#17): `saveRoster(List)`처럼 리스트 전체를 저장하는 메서드를 `upsertRosterItem(item)` / `deleteRosterItem(id)` / `reorderRoster(ids)` 형태로 바꿉니다. 스냅샷(`watchSnapshot`)은 그대로 6개 리스트를 합쳐 제공하되 `sortOrder` 순으로 정렬합니다.
+Repository 인터페이스(#17 구현): `saveRoster(List)`처럼 리스트 전체를 저장하던 메서드를 없애고 `TeamDataRepository.upsertItem(item)` / `upsertItems(items)` / `deleteItem(key, id)`로 바꿨습니다. 6개 엔티티는 `TeamDataItem`(`id`, `dataKey`, `toFirestoreJson`)을 구현해 저장 위치를 스스로 알립니다. 스냅샷(`watchSnapshot`)은 그대로 6개 리스트를 합쳐 제공하되 `sortOrder` 순으로 정렬합니다. 사용자 정렬 변경(`reorder`)은 정렬 UI가 생길 때 추가합니다.
+
+쓰기는 화면에 먼저 반영(낙관적 갱신)하고 로컬 캐시에 저장한 뒤, 원격 쓰기는 기다리지 않습니다. 오프라인이면 Firestore SDK가 보관했다가 다시 연결될 때 보내고, 규칙에 거부되면 `lastError`에 남은 뒤 실시간 스트림이 서버 상태로 되돌립니다.
 
 ## 6. 권한 모델
 
@@ -256,7 +258,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 |---|---|
 | `tb_current_team` | 마지막으로 열었던 `teamId` (오프라인 시작용, `users.currentTeamId`의 로컬 사본) |
 | `tb_<teamId>_<collection>` | 해당 팀·컬렉션 항목 JSON 배열 (`sortOrder` 순) |
-| `tb_<teamId>_team` | 팀 문서 사본 (이름·로고·내 역할) |
+| `tb_<teamId>_team` | 팀 문서 사본 (이름·로고·내 역할) — 팀 문서를 읽는 #18·#19에서 추가 |
 
 - 레거시 키 `hoop_<key>`는 `icf-data` 전용으로 남기고 새 코드는 쓰지 않습니다. #26 이후 삭제합니다.
 - 팀 나가기·내보내기·삭제가 감지되면 해당 `tb_<teamId>_*` 키를 지웁니다.
