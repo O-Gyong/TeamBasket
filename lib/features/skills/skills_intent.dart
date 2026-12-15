@@ -12,7 +12,7 @@ final class SkillsStarted extends SkillsIntent {
 final class SkillsSnapshotUpdated extends SkillsIntent {
   const SkillsSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 final class SkillsOpenCreateModalRequested extends SkillsIntent {

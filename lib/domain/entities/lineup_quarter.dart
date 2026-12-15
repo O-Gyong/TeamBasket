@@ -1,14 +1,19 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 
 /// Firestore `icf-data/lineups` 도메인 엔티티.
-class LineupQuarter extends Equatable {
+class LineupQuarter extends Equatable implements TeamDataItem {
   const LineupQuarter({
     required this.id,
     required this.quarter,
     this.players = '',
   });
 
+  @override
   final String id;
+
+  @override
+  TeamDataKey get dataKey => TeamDataKey.lineups;
   final String quarter;
   final String players;
 
@@ -20,6 +25,7 @@ class LineupQuarter extends Equatable {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestoreJson() {
     return <String, dynamic>{'id': id, 'quarter': quarter, 'players': players};
   }

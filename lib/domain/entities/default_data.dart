@@ -2,27 +2,14 @@ import 'package:team_basket/domain/entities/lineup_quarter.dart';
 import 'package:team_basket/domain/entities/rule_item.dart';
 import 'package:team_basket/domain/entities/skill_item.dart';
 import 'package:team_basket/domain/entities/tactic_item.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 
-/// Firestore `icf-data` 컬렉션의 6개 고정 문서 키 (`js/data.js` `DATA_KEYS` 1:1 매핑).
-enum IcfDataKey {
-  roster('roster'),
-  schedule('schedule'),
-  skills('skills'),
-  rules('rules'),
-  tactics('tactics'),
-  lineups('lineups');
-
-  const IcfDataKey(this.docId);
-
-  final String docId;
-
-  /// 기존 웹 `localStorage` 키(`hoop_<key>`)와 동일한 로컬 캐시 키.
-  String get cacheKey => 'hoop_$docId';
-}
-
-/// 빈 Firestore 최초 시드 및 데이터 초기화용 기본값 (`js/data.js` 1:1 매핑).
-class DefaultIcfData {
-  const DefaultIcfData._();
+/// 새 팀 생성 직후 시드하는 기본 데이터 (`js/data.js` 1:1 매핑).
+///
+/// 고정 `id`(`k1`, `u1`, `q1` 등)를 문서 ID로 그대로 사용해 재시드가 멱등합니다
+/// (`docs/team-data-design.md` 7.2장).
+class DefaultTeamData {
+  const DefaultTeamData._();
 
   static const List<SkillItem> skills = [
     SkillItem(
@@ -300,14 +287,6 @@ class DefaultIcfData {
     ),
   ];
 
-  static List<Map<String, dynamic>> defaultJsonItems(IcfDataKey key) {
-    return switch (key) {
-      IcfDataKey.roster => const [],
-      IcfDataKey.schedule => const [],
-      IcfDataKey.skills => skills.map((e) => e.toFirestoreJson()).toList(),
-      IcfDataKey.rules => rules.map((e) => e.toFirestoreJson()).toList(),
-      IcfDataKey.tactics => const [],
-      IcfDataKey.lineups => lineups.map((e) => e.toFirestoreJson()).toList(),
-    };
-  }
+  /// 새 팀에 시드할 기본 항목 (스킬·경기 규칙·쿼터 라인업).
+  static const List<TeamDataItem> seedItems = [...skills, ...rules, ...lineups];
 }

@@ -10,14 +10,14 @@ import 'package:team_basket/features/tactics/tactics_state.dart';
 /// 인터랙티브 전술보드 MVI Bloc (Domain Repository + UseCase만 의존 — Data/Firebase 직접 의존 0건).
 class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
   TacticsBloc({
-    required IcfRepository repository,
+    required TeamDataRepository repository,
     required this._mediaStorageRepository,
   }) : _repository = repository,
        super(
          TacticsState(
            tactics: repository.currentSnapshot.tactics,
            courtView: 'half',
-           tokens: DefaultIcfData.halfCourtTokens,
+           tokens: DefaultTeamData.halfCourtTokens,
            routes: const [],
          ),
        ) {
@@ -51,9 +51,9 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
     on<TacticsOpenLinkRequested>(_onOpenLinkRequested);
   }
 
-  final IcfRepository _repository;
+  final TeamDataRepository _repository;
   final MediaStorageRepository _mediaStorageRepository;
-  StreamSubscription<IcfSnapshot>? _subscription;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   Future<void> _onStarted(
     TacticsStarted event,
@@ -197,8 +197,8 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
 
   void _onTokensReset(TacticsTokensReset event, Emitter<TacticsState> emit) {
     final defaults = state.courtView == 'full'
-        ? DefaultIcfData.fullCourtTokens
-        : DefaultIcfData.halfCourtTokens;
+        ? DefaultTeamData.fullCourtTokens
+        : DefaultTeamData.halfCourtTokens;
     emit(state.copyWith(tokens: defaults));
   }
 
@@ -326,8 +326,8 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
     final loadedTokens = tactic.tokens.isNotEmpty
         ? tactic.tokens
         : (view == 'full'
-              ? DefaultIcfData.fullCourtTokens
-              : DefaultIcfData.halfCourtTokens);
+              ? DefaultTeamData.fullCourtTokens
+              : DefaultTeamData.halfCourtTokens);
 
     emit(
       state.copyWith(
@@ -363,8 +363,8 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
         routes: const [],
         clearActiveRoute: true,
         tokens: state.courtView == 'full'
-            ? DefaultIcfData.fullCourtTokens
-            : DefaultIcfData.halfCourtTokens,
+            ? DefaultTeamData.fullCourtTokens
+            : DefaultTeamData.halfCourtTokens,
       ),
     );
   }
@@ -436,7 +436,7 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
       } else {
         current.add(
           TacticItem(
-            id: 't_${DateTime.now().millisecondsSinceEpoch}',
+            id: _repository.newItemId(),
             title: title,
             desc: event.desc.trim(),
             links: normalizedLinks,
@@ -448,7 +448,8 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
         );
       }
 
-      await _repository.saveTactics(current);
+      final savedId = isUpdate ? editingId : current.last.id;
+      await _repository.upsertItem(current.firstWhere((t) => t.id == savedId));
       emit(
         state.copyWith(
           tactics: List<TacticItem>.unmodifiable(current),
@@ -494,7 +495,7 @@ class TacticsBloc extends MviBloc<TacticsIntent, TacticsState, TacticsEffect> {
           .where((t) => t.id != event.tacticId)
           .toList(growable: false);
       final wasSelected = state.selectedTacticId == event.tacticId;
-      await _repository.saveTactics(next);
+      await _repository.deleteItem(TeamDataKey.tactics, event.tacticId);
       emit(
         state.copyWith(
           tactics: next,

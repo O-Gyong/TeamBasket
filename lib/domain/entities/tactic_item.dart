@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 import 'package:team_basket/domain/entities/media_item.dart';
 
 /// 전술보드 내 퍼센트 좌표 (`0~100`).
@@ -156,7 +157,7 @@ class TacticRoute extends Equatable {
 }
 
 /// Firestore `icf-data/tactics` 도메인 엔티티.
-class TacticItem extends Equatable {
+class TacticItem extends Equatable implements TeamDataItem {
   const TacticItem({
     required this.id,
     required this.title,
@@ -168,7 +169,11 @@ class TacticItem extends Equatable {
     this.media = const [],
   });
 
+  @override
   final String id;
+
+  @override
+  TeamDataKey get dataKey => TeamDataKey.tactics;
   final String title;
   final String desc;
   final List<String> links;
@@ -231,6 +236,7 @@ class TacticItem extends Equatable {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestoreJson() {
     return <String, dynamic>{
       'id': id,

@@ -32,7 +32,7 @@ class MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<MoreBloc>(
       create: (context) =>
-          MoreBloc(repository: context.read<IcfRepository>())
+          MoreBloc(repository: context.read<TeamDataRepository>())
             ..dispatch(const MoreStarted()),
       child: MviEffectListener<MoreBloc, MoreEffect>(
         onEffect: (_, effect) {

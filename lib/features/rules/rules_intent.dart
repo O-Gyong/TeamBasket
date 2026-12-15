@@ -12,7 +12,7 @@ final class RulesStarted extends RulesIntent {
 final class RulesSnapshotUpdated extends RulesIntent {
   const RulesSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 final class RulesAddRequested extends RulesIntent {

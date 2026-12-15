@@ -9,6 +9,8 @@ import 'package:team_basket/features/skills/skills.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/team_data_fixtures.dart';
+
 final Uint8List _samplePngBytes = Uint8List.fromList([
   0x89,
   0x50,
@@ -144,9 +146,9 @@ void main() {
 
   group('SkillsBloc MVI tests', () {
     test('uploads pending media bytes before saving and supports edit/delete/link effects', () async {
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await repo.saveSkills(const [
+      await replaceItems(repo, TeamDataKey.skills, const [
         SkillItem(id: 'k1', category: '슈팅', name: '자유투', checked: true),
       ]);
 
@@ -227,9 +229,9 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repo = IcfRepositoryImpl();
+        final repo = TeamDataRepositoryImpl();
         addTearDown(repo.dispose);
-        await repo.saveSkills([
+        await replaceItems(repo, TeamDataKey.skills, [
           SkillItem(
             id: 'k_init',
             category: '슈팅',
@@ -256,7 +258,7 @@ void main() {
         await tester.pumpWidget(
           MultiRepositoryProvider(
             providers: [
-              RepositoryProvider<IcfRepository>.value(value: repo),
+              RepositoryProvider<TeamDataRepository>.value(value: repo),
               RepositoryProvider<MediaStorageRepository>.value(
                 value: mediaRepo,
               ),
@@ -334,9 +336,9 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await repo.saveSkills(const [
+      await replaceItems(repo, TeamDataKey.skills, const [
         SkillItem(
           id: 'm1',
           category: '팀 전술',
@@ -351,7 +353,7 @@ void main() {
       await tester.pumpWidget(
         MultiRepositoryProvider(
           providers: [
-            RepositoryProvider<IcfRepository>.value(value: repo),
+            RepositoryProvider<TeamDataRepository>.value(value: repo),
             RepositoryProvider<MediaStorageRepository>.value(
               value: _FakeMediaStorageRepository(),
             ),

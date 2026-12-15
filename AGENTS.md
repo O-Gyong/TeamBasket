@@ -35,7 +35,7 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 ### 3.1 레거시 `icf-data` — 전환(#26) 전까지 동결 (절대 준수)
 
 - 기존 웹 앱(`main`)이 비공개 테스트 직전까지 `icf-data`를 계속 읽고 씁니다. **Flutter 신규 코드는 `icf-data`를 읽거나 쓰지 않으며, 스키마·보안 규칙·Storage `image/` 경로도 변경하지 않습니다.**
-- `icf-data`를 다루는 기존 Flutter 코드(`FirestoreRemoteDataSource` 등)는 #17에서 `teams` 경로로 전환되기 전까지만 유지합니다. 새 기능을 여기에 추가하지 마세요.
+- Flutter 앱의 `icf-data` 읽기·쓰기 코드는 #17에서 모두 제거되었습니다. `icf-data`를 다시 참조하는 코드를 추가하지 마세요 (이전은 #26의 Admin SDK 스크립트로만 합니다).
 - 아래 항목 스키마는 이전 스크립트(#26)와 `teams` 항목 필드의 기준이므로 계속 유효합니다.
   - 컬렉션 `icf-data`, 문서 6개: `roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`, 구조 `{ "items": [ ... ] }`
   - `roster`: `id`, `name`, `number`, `position`, `height`, `strengths`, `media` (`[{ type, url, name }]`)
@@ -61,7 +61,7 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 - **권한**: 역할별 허용 작업은 설계 문서 6장의 매트릭스를 따릅니다. 팀 삭제와 계정 삭제는 Cloud Functions(`deleteTeam`, `deleteAccount`)로만 수행합니다.
 - **Firestore 저장 전 정리**: base64(`dataUrl`), blob URL(`previewUrl`), raw bytes는 절대 Firestore에 저장하지 않고, Firebase Storage 업로드 후 `url`이 있는 미디어 항목만 `{ type, url, name }` 형태로 저장합니다.
 - **Storage 경로**: `teams/<teamId>/image/<timestamp>_<random>.<ext>` (팀 로고 포함). 레거시 `image/` 경로에는 새로 업로드하지 않습니다.
-- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
+- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, 이후 `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
 
 ## 4. 디자인 & 테마 토큰 (원본 `styles.css` 1:1 매핑)
 
@@ -82,7 +82,7 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 - **의존성 방향**: `Presentation (features/*)` → `Domain (domain/*)` ← `Data (data/*)`
 - **`domain/`**: 순수 Dart 계층. `cloud_firestore`, `firebase_storage`, `shared_preferences`, UI 위젯을 **절대 import하지 않습니다.**
   - `entities/`: 팀 데이터 엔티티 (`RosterPlayer`, `ScheduleGame`, `SkillItem`, `RuleItem`, `TacticItem`, `LineupQuarter`, `MediaItem`) 및 팀 엔티티 (`Team`, `TeamMember`, `JoinRequest`, `UserProfile`, `AuthUser`)
-  - `repositories/`: 추상 Repository 인터페이스 (`IcfRepository`→#17에서 팀 데이터 Repository로 전환, `TeamRepository`, `MediaStorageRepository`, `AuthRepository`)
+  - `repositories/`: 추상 Repository 인터페이스 (`TeamDataRepository`: 현재 팀 데이터 6종의 항목 단위 저장, `TeamRepository`(#18), `MediaStorageRepository`, `AuthRepository`)
   - `usecases/`: 핵심 비즈니스 로직만 분리 (D-Day 계산, 지난 경기 자동 종료, 전술보드 좌표 변환, 초대 코드 생성·검증 등 — 단순 1줄 CRUD 위임 UseCase 남발 금지)
 - **`data/`**: `domain/repositories/`의 구현체 계층 (Firestore/LocalCache 데이터소스, Repository 구현, Firebase Storage 구현).
 - **`features/<feature>/` (MVI Presentation)**:
@@ -129,7 +129,7 @@ docs/
 ```
 
 - **소셜 로그인 비밀값**: 카카오·네이버 client secret은 앱 코드·`config/auth.json`에 절대 넣지 않고 Cloud Functions Secret Manager에만 둡니다 (설정 절차: `docs/social-login-setup.md`).
-- **클래스 명명**: 기존 `Icf*` 접두어(`IcfRepository`, `IcfSnapshot`, `IcfCard` 등)는 #17 전환 시 팀 중심 이름으로 바꿉니다. 그 전까지 새 클래스에는 `Icf` 접두어를 붙이지 않습니다.
+- **클래스 명명**: 데이터 계층의 `Icf*` 이름은 #17에서 `TeamDataRepository`, `TeamSnapshot`, `TeamDataKey`, `DefaultTeamData` 등으로 바뀌었습니다. 남은 UI 쪽 `Icf*`(`IcfApp`, `IcfTab`, `IcfCard`, `IcfBadge`, `IcfColors`)는 별도 정리 작업에서 바꿉니다. 새 클래스에는 `Icf` 접두어를 붙이지 않습니다.
 
 ## 6. 검증 기준 (작업 완료 전 필수)
 

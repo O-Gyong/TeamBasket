@@ -9,7 +9,7 @@ import 'package:team_basket/features/more/more_state.dart';
 
 /// '더보기' 허브 MVI Bloc (Domain Repository만 의존).
 class MoreBloc extends MviBloc<MoreIntent, MoreState, MoreEffect> {
-  MoreBloc({required IcfRepository repository})
+  MoreBloc({required TeamDataRepository repository})
     : _repository = repository,
       super(_buildState(repository.currentSnapshot)) {
     on<MoreStarted>(_onStarted);
@@ -17,10 +17,10 @@ class MoreBloc extends MviBloc<MoreIntent, MoreState, MoreEffect> {
     on<MoreOpenTabRequested>(_onOpenTabRequested);
   }
 
-  final IcfRepository _repository;
-  StreamSubscription<IcfSnapshot>? _subscription;
+  final TeamDataRepository _repository;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
-  static MoreState _buildState(IcfSnapshot snapshot) {
+  static MoreState _buildState(TeamSnapshot snapshot) {
     final completedSkills = snapshot.skills.where((s) => s.checked).length;
     return MoreState(
       totalSkills: snapshot.skills.length,

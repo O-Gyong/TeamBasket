@@ -14,7 +14,7 @@ final class TacticsStarted extends TacticsIntent {
 final class TacticsSnapshotUpdated extends TacticsIntent {
   const TacticsSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 final class TacticsToolModeSelected extends TacticsIntent {

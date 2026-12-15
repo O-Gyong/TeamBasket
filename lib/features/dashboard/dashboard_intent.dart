@@ -1,5 +1,5 @@
 import 'package:team_basket/core/layout/nav_tab.dart';
-import 'package:team_basket/domain/entities/icf_snapshot.dart';
+import 'package:team_basket/domain/entities/team_snapshot.dart';
 
 /// 대시보드 사용자 액션 및 시스템 입력 Intent (`sealed class`).
 sealed class DashboardIntent {
@@ -15,7 +15,7 @@ final class DashboardStarted extends DashboardIntent {
 final class DashboardSnapshotUpdated extends DashboardIntent {
   const DashboardSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 /// 다른 탭으로 이동 요청 (히어로 버튼, 통계 카드, 전체보기).

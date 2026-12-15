@@ -46,3 +46,18 @@ flutter run -d chrome --web-port 5000 --dart-define-from-file=config/auth.json
 # 키 설정 전 화면만 확인 (개발용, debug/profile 빌드에서만 동작)
 flutter run -d chrome --dart-define=SKIP_AUTH=true
 ```
+
+## 팀 데이터 (`teams`) — 개발 중 팀 지정
+
+데이터는 Firestore `teams/{teamId}` 아래에 팀별로 저장됩니다 (설계: [docs/team-data-design.md](docs/team-data-design.md)). 레거시 `icf-data`는 읽거나 쓰지 않습니다.
+팀 생성·초대 코드 참여 화면(#18)이 생기기 전까지는 **로그인 후 열 팀을 `DEV_TEAM_ID`로 지정**합니다.
+
+```powershell
+# config/auth.json에 "DEV_TEAM_ID": "dev-team" 을 넣거나 직접 지정
+flutter run -d chrome --web-port 5000 --dart-define-from-file=config/auth.json --dart-define=DEV_TEAM_ID=dev-team
+```
+
+- 새 팀 ID로 처음 열면 데이터가 비어 있습니다. 기본 스킬·규칙·라인업 시드는 팀 생성 흐름(#18)에서 넣습니다.
+- `SKIP_AUTH=true`로 실행하면 로그인 사용자가 없어 팀을 열지 않고 로컬 모드(메모리)로만 동작합니다.
+- 로그아웃하면 그 팀의 로컬 캐시(`tb_<teamId>_*`)가 지워집니다.
+- Firestore 보안 규칙이 `teams` 경로 쓰기를 막고 있으면 저장이 거부됩니다. 규칙 확정은 #20에서 합니다.

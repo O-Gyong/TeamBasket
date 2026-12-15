@@ -30,7 +30,7 @@ class SkillsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<SkillsBloc>(
       create: (context) => SkillsBloc(
-        repository: context.read<IcfRepository>(),
+        repository: context.read<TeamDataRepository>(),
         mediaStorageRepository: context.read<MediaStorageRepository>(),
       )..dispatch(const SkillsStarted()),
       child: MviEffectListener<SkillsBloc, SkillsEffect>(

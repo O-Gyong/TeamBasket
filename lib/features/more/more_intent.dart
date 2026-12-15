@@ -15,7 +15,7 @@ final class MoreStarted extends MoreIntent {
 final class MoreSnapshotUpdated extends MoreIntent {
   const MoreSnapshotUpdated(this.snapshot);
 
-  final IcfSnapshot snapshot;
+  final TeamSnapshot snapshot;
 }
 
 /// 하위 메뉴(스킬 / 경기 규칙) 선택.

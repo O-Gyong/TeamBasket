@@ -8,6 +8,8 @@ import 'package:team_basket/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/team_data_fixtures.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -121,7 +123,7 @@ void main() {
 
   group('DashboardBloc MVI tests', () {
     test('reacts to repository stream updates and emits one-shot navigation effects', () async {
-      final repo = IcfRepositoryImpl();
+      final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
 
       final bloc = DashboardBloc(repository: repo, now: DateTime(2026, 12, 7));
@@ -136,7 +138,7 @@ void main() {
 
       expect(bloc.state.summary.upcomingCount, 0);
 
-      await repo.saveSchedule(const [
+      await replaceItems(repo, TeamDataKey.schedule, const [
         ScheduleGame(id: 's1', opponent: '실시간상대', date: '2026-12-09'),
       ]);
       await Future<void>.delayed(Duration.zero);
@@ -170,15 +172,15 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repository = IcfRepositoryImpl();
+        final repository = TeamDataRepositoryImpl();
         addTearDown(repository.dispose);
 
-        await repository.saveRoster(const [
+        await replaceItems(repository, TeamDataKey.roster, const [
           RosterPlayer(id: 'r1', name: '선수1', number: '1', position: 'PG'),
           RosterPlayer(id: 'r2', name: '선수2', number: '2', position: 'SG'),
           RosterPlayer(id: 'r3', name: '선수3', number: '3', position: 'SF'),
         ]);
-        await repository.saveSchedule(const [
+        await replaceItems(repository, TeamDataKey.schedule, const [
           ScheduleGame(
             id: 's1',
             opponent: '강남 불스',
@@ -195,7 +197,7 @@ void main() {
             location: '구리체육관',
           ),
         ]);
-        await repository.saveTactics(const [
+        await replaceItems(repository, TeamDataKey.tactics, const [
           TacticItem(id: 't1', title: '혼즈 셋', desc: '엘보 투맨 게임'),
           TacticItem(id: 't2', title: '2-3 존 브레이크', desc: '하이포스트 공략'),
         ]);
@@ -232,7 +234,7 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.reset);
 
-        final repository = IcfRepositoryImpl();
+        final repository = TeamDataRepositoryImpl();
         addTearDown(repository.dispose);
 
         await tester.pumpWidget(

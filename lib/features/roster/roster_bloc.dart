@@ -10,7 +10,7 @@ import 'package:team_basket/features/roster/roster_state.dart';
 /// 팀 로스터 탭 MVI Bloc (Domain Repository만 의존 — Data/Firebase 직접 의존 0건).
 class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
   RosterBloc({
-    required IcfRepository repository,
+    required TeamDataRepository repository,
     required this._mediaStorageRepository,
   }) : _repository = repository,
        super(
@@ -29,9 +29,9 @@ class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
     on<RosterDeleteConfirmed>(_onDeleteConfirmed);
   }
 
-  final IcfRepository _repository;
+  final TeamDataRepository _repository;
   final MediaStorageRepository _mediaStorageRepository;
-  StreamSubscription<IcfSnapshot>? _subscription;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   static List<RosterPlayer> _sortPlayers(List<RosterPlayer> players) {
     final sorted = List<RosterPlayer>.from(players)
@@ -115,7 +115,7 @@ class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
         }
       } else {
         final created = RosterPlayer(
-          id: 'r_${DateTime.now().millisecondsSinceEpoch}',
+          id: _repository.newItemId(),
           name: draft.name.trim(),
           number: draft.number.trim(),
           position: draft.position.trim(),
@@ -126,8 +126,9 @@ class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
         current.add(created);
       }
 
+      final savedId = isEdit ? draft.id : current.last.id;
       final sorted = _sortPlayers(current);
-      await _repository.saveRoster(sorted);
+      await _repository.upsertItem(current.firstWhere((p) => p.id == savedId));
       emit(state.copyWith(players: sorted, isUploading: false));
       emitEffect(
         RosterShowMessageEffect(
@@ -158,7 +159,7 @@ class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
       final next = _sortPlayers(
         state.players.where((p) => p.id != event.playerId).toList(),
       );
-      await _repository.saveRoster(next);
+      await _repository.deleteItem(TeamDataKey.roster, event.playerId);
       emit(state.copyWith(players: next, isUploading: false));
       emitEffect(const RosterShowMessageEffect('선수가 로스터에서 삭제되었습니다.'));
     } catch (e) {

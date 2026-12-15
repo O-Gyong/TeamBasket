@@ -14,9 +14,16 @@ typedef StorageBytesUploader = Future<String> Function(
   String contentType,
 );
 
-/// 원본 `media.js`와 동일한 `image/<timestamp>_<0~999>.<ext>` 경로를 생성합니다.
+/// 현재 열린 팀 ID를 돌려주는 함수 (팀이 없으면 `null`).
+typedef TeamIdProvider = String? Function();
+
+/// 팀별 업로드 경로 `teams/<teamId>/image/<timestamp>_<0~999>.<ext>`를 생성합니다.
+///
+/// 파일명 규칙은 원본 `media.js`와 같고 `teams/<teamId>/` 접두어만 붙습니다
+/// (`docs/team-data-design.md` 8장).
 String buildStorageImagePath(
   String originalName, {
+  required String teamId,
   DateTime? now,
   int? randomSuffix,
 }) {
@@ -30,7 +37,7 @@ String buildStorageImagePath(
       ext = candidate;
     }
   }
-  return 'image/${ts}_$rand.$ext';
+  return 'teams/$teamId/image/${ts}_$rand.$ext';
 }
 
 /// Web + Android 공통 이미지 바이트 리사이즈/압축 (`dart:io` 미사용).
@@ -67,14 +74,19 @@ Uint8List compressImageBytes(
   }
 }
 
-/// Firebase Storage(`image/*`) 기반 [MediaStorageRepository] 구현체.
+/// Firebase Storage(`teams/<teamId>/image/*`) 기반 [MediaStorageRepository] 구현체.
+///
+/// 업로드 시점의 팀은 [TeamIdProvider]로 받습니다. 팀이 열려 있지 않으면 업로드하지 않고
+/// [StateError]를 던집니다. 레거시 `image/` 경로에는 새로 업로드하지 않습니다.
 class FirebaseMediaStorageRepository implements MediaStorageRepository {
   FirebaseMediaStorageRepository({
+    required this._teamIdProvider,
     this._storage,
     this._uploader,
     ImagePicker? picker,
   }) : _picker = picker ?? ImagePicker();
 
+  final TeamIdProvider _teamIdProvider;
   final FirebaseStorage? _storage;
   final StorageBytesUploader? _uploader;
   final ImagePicker _picker;
@@ -98,6 +110,7 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
   @override
   Future<List<MediaItem>> uploadMediaItems(List<MediaItem> items) async {
     final result = <MediaItem>[];
+    String? teamId;
 
     for (final item in items) {
       if (!item.needsUpload) {
@@ -108,13 +121,22 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
       }
 
       final compressed = compressImageBytes(item.bytes!);
-      final path = buildStorageImagePath(item.name);
+      teamId ??= _requireTeamId();
+      final path = buildStorageImagePath(item.name, teamId: teamId);
       final url = await _uploadBytes(path, compressed, 'image/jpeg');
 
       result.add(MediaItem(type: item.type, url: url, name: item.name));
     }
 
     return result;
+  }
+
+  String _requireTeamId() {
+    final teamId = _teamIdProvider()?.trim();
+    if (teamId == null || teamId.isEmpty) {
+      throw StateError('팀이 열려 있지 않아 이미지를 업로드할 수 없습니다.');
+    }
+    return teamId;
   }
 
   Future<String> _uploadBytes(

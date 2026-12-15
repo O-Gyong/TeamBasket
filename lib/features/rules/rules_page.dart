@@ -18,7 +18,7 @@ class RulesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<RulesBloc>(
       create: (context) =>
-          RulesBloc(repository: context.read<IcfRepository>())
+          RulesBloc(repository: context.read<TeamDataRepository>())
             ..dispatch(const RulesStarted()),
       child: const _RulesView(),
     );

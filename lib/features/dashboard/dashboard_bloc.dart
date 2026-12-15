@@ -11,7 +11,7 @@ import 'package:team_basket/features/dashboard/dashboard_state.dart';
 class DashboardBloc
     extends MviBloc<DashboardIntent, DashboardState, DashboardEffect> {
   DashboardBloc({
-    required IcfRepository repository,
+    required TeamDataRepository repository,
     ComputeDashboardSummary computeSummary = const ComputeDashboardSummary(),
     DateTime? now,
   }) : _repository = repository,
@@ -30,14 +30,14 @@ class DashboardBloc
     on<DashboardOpenTacticRequested>(_onOpenTacticRequested);
   }
 
-  final IcfRepository _repository;
+  final TeamDataRepository _repository;
   final ComputeDashboardSummary _computeSummary;
   final DateTime? _clockNow;
 
-  StreamSubscription<IcfSnapshot>? _subscription;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   static DashboardState _buildState({
-    required IcfSnapshot snapshot,
+    required TeamSnapshot snapshot,
     required ComputeDashboardSummary computeSummary,
     required DateTime now,
   }) {

@@ -11,7 +11,7 @@ import 'package:team_basket/features/schedule/schedule_state.dart';
 class ScheduleBloc
     extends MviBloc<ScheduleIntent, ScheduleState, ScheduleEffect> {
   ScheduleBloc({
-    required IcfRepository repository,
+    required TeamDataRepository repository,
     this._autoFinishPastGames = const AutoFinishPastGames(),
     FilterAndSortSchedule filterAndSort = const FilterAndSortSchedule(),
     DateTime? now,
@@ -41,12 +41,12 @@ class ScheduleBloc
     on<ScheduleOpenMapRequested>(_onOpenMapRequested);
   }
 
-  final IcfRepository _repository;
+  final TeamDataRepository _repository;
   final AutoFinishPastGames _autoFinishPastGames;
   final FilterAndSortSchedule _filterAndSort;
   final DateTime? _clockNow;
 
-  StreamSubscription<IcfSnapshot>? _subscription;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   DateTime get _now => _clockNow ?? DateTime.now();
 
@@ -89,7 +89,12 @@ class ScheduleBloc
     );
 
     if (autoResult.changed) {
-      await _repository.saveSchedule(effectiveGames);
+      // 바뀐 경기만 항목 단위로 저장합니다 (다른 멤버의 변경을 덮어쓰지 않음).
+      final before = {for (final game in incoming) game.id: game};
+      final changedGames = effectiveGames
+          .where((game) => before[game.id] != game)
+          .toList(growable: false);
+      await _repository.upsertItems(changedGames);
     }
   }
 
@@ -132,22 +137,18 @@ class ScheduleBloc
       final current = List<ScheduleGame>.from(state.allGames);
       final incoming = event.game;
       final isEdit = incoming.id.isNotEmpty;
+      final saved = isEdit
+          ? incoming
+          : incoming.copyWith(id: _repository.newItemId());
 
-      if (isEdit) {
-        final idx = current.indexWhere((g) => g.id == incoming.id);
-        if (idx != -1) {
-          current[idx] = incoming;
-        } else {
-          current.add(incoming);
-        }
+      final idx = current.indexWhere((g) => g.id == saved.id);
+      if (idx != -1) {
+        current[idx] = saved;
       } else {
-        final newGame = incoming.copyWith(
-          id: 's_${DateTime.now().millisecondsSinceEpoch}',
-        );
-        current.add(newGame);
+        current.add(saved);
       }
 
-      await _repository.saveSchedule(current);
+      await _repository.upsertItem(saved);
       emit(
         state.copyWith(
           allGames: List.unmodifiable(current),
@@ -186,7 +187,7 @@ class ScheduleBloc
       final next = state.allGames
           .where((g) => g.id != event.gameId)
           .toList(growable: false);
-      await _repository.saveSchedule(next);
+      await _repository.deleteItem(TeamDataKey.schedule, event.gameId);
       emit(
         state.copyWith(
           allGames: next,

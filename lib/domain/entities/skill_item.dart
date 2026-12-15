@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:team_basket/domain/entities/team_data_key.dart';
 import 'package:team_basket/domain/entities/media_item.dart';
 
 /// Firestore `icf-data/skills` 도메인 엔티티.
-class SkillItem extends Equatable {
+class SkillItem extends Equatable implements TeamDataItem {
   const SkillItem({
     required this.id,
     required this.category,
@@ -13,7 +14,11 @@ class SkillItem extends Equatable {
     this.media = const [],
   });
 
+  @override
   final String id;
+
+  @override
+  TeamDataKey get dataKey => TeamDataKey.skills;
   final String category;
   final String name;
   final String desc;
@@ -48,6 +53,7 @@ class SkillItem extends Equatable {
     );
   }
 
+  @override
   Map<String, dynamic> toFirestoreJson() {
     return <String, dynamic>{
       'id': id,

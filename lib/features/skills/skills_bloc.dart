@@ -10,7 +10,7 @@ import 'package:team_basket/features/skills/skills_state.dart';
 /// 스킬 탭 MVI Bloc (Domain Repository + UseCase만 의존 — Data/Firebase 직접 의존 0건).
 class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
   SkillsBloc({
-    required IcfRepository repository,
+    required TeamDataRepository repository,
     required this._mediaStorageRepository,
     GroupSkillsByCategory groupSkills = const GroupSkillsByCategory(),
   }) : _repository = repository,
@@ -32,11 +32,11 @@ class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
     on<SkillsOpenLinkRequested>(_onOpenLinkRequested);
   }
 
-  final IcfRepository _repository;
+  final TeamDataRepository _repository;
   final MediaStorageRepository _mediaStorageRepository;
   final GroupSkillsByCategory _groupSkills;
 
-  StreamSubscription<IcfSnapshot>? _subscription;
+  StreamSubscription<TeamSnapshot>? _subscription;
 
   Future<void> _onStarted(
     SkillsStarted event,
@@ -117,7 +117,7 @@ class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
         }
       } else {
         final created = SkillItem(
-          id: 'k_${DateTime.now().millisecondsSinceEpoch}',
+          id: _repository.newItemId(),
           category: normalizedCategory,
           name: draft.name.trim(),
           desc: draft.desc.trim(),
@@ -128,7 +128,8 @@ class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
         current.add(created);
       }
 
-      await _repository.saveSkills(current);
+      final savedId = isEdit ? draft.id : current.last.id;
+      await _repository.upsertItem(current.firstWhere((s) => s.id == savedId));
       emit(
         state.copyWith(
           allSkills: List.unmodifiable(current),
@@ -165,7 +166,7 @@ class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
       final next = state.allSkills
           .where((s) => s.id != event.skillId)
           .toList(growable: false);
-      await _repository.saveSkills(next);
+      await _repository.deleteItem(TeamDataKey.skills, event.skillId);
       emit(
         state.copyWith(
           allSkills: next,

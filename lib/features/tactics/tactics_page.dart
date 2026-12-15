@@ -32,7 +32,7 @@ class TacticsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<TacticsBloc>(
       create: (context) => TacticsBloc(
-        repository: context.read<IcfRepository>(),
+        repository: context.read<TeamDataRepository>(),
         mediaStorageRepository: context.read<MediaStorageRepository>(),
       )..dispatch(TacticsStarted(initialTacticId: initialTacticId)),
       child: _TacticsView(
