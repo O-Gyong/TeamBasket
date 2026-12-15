@@ -154,6 +154,16 @@ class SkillsBloc extends MviBloc<SkillsIntent, SkillsState, SkillsEffect> {
     SkillsDeleteRequested event,
     Emitter<SkillsState> emit,
   ) {
+    // 본인 작성 항목만, 팀장·운영진은 모든 항목을 삭제할 수 있습니다 (설계 문서 6장).
+    if (!_repository.currentSnapshot.canDelete(event.skill)) {
+      emitEffect(
+        const SkillsShowMessageEffect(
+          TeamPermissions.deleteDeniedMessage,
+          isError: true,
+        ),
+      );
+      return;
+    }
     emitEffect(SkillsConfirmDeleteEffect(event.skill));
   }
 

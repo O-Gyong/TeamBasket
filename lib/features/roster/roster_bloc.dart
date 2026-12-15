@@ -147,6 +147,16 @@ class RosterBloc extends MviBloc<RosterIntent, RosterState, RosterEffect> {
     RosterDeleteRequested event,
     Emitter<RosterState> emit,
   ) {
+    // 본인 작성 항목만, 팀장·운영진은 모든 항목을 삭제할 수 있습니다 (설계 문서 6장).
+    if (!_repository.currentSnapshot.canDelete(event.player)) {
+      emitEffect(
+        const RosterShowMessageEffect(
+          TeamPermissions.deleteDeniedMessage,
+          isError: true,
+        ),
+      );
+      return;
+    }
     emitEffect(RosterConfirmDeleteEffect(event.player));
   }
 

@@ -77,6 +77,16 @@ class RulesBloc extends MviBloc<RulesIntent, RulesState, RulesEffect> {
     RulesDeleteRequested event,
     Emitter<RulesState> emit,
   ) {
+    // 본인 작성 항목만, 팀장·운영진은 모든 항목을 삭제할 수 있습니다 (설계 문서 6장).
+    if (!_repository.currentSnapshot.canDelete(event.rule)) {
+      emitEffect(
+        const RulesShowMessageEffect(
+          TeamPermissions.deleteDeniedMessage,
+          isError: true,
+        ),
+      );
+      return;
+    }
     emitEffect(RulesConfirmDeleteEffect(event.rule));
   }
 

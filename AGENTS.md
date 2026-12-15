@@ -58,10 +58,10 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 - **배열 문서 금지**: `{ items: [...] }` 배열을 통째로 `set()`하는 방식은 다른 멤버의 변경을 덮어쓰므로 `teams`에서는 사용하지 않습니다. 항목 단위 `set`/`update`/`delete`만 사용합니다.
 - **문서 ID**: 신규 항목은 Firestore 자동 ID를 쓰고 `id` 필드에 같은 값을 넣습니다. `r_<millis>` 같은 시각 기반 ID는 새로 만들지 않습니다.
 - **소속 팀·대기 요청 조회**: `users` 문서에 팀 목록을 비정규화하지 않고 `members` / `joinRequests` **컬렉션 그룹 쿼리**(`uid` 필드)로 조회합니다. 타인의 `users` 문서는 쓰지 않습니다.
-- **권한**: 역할별 허용 작업은 설계 문서 6장의 매트릭스를 따릅니다. 팀 삭제와 계정 삭제는 Cloud Functions(`deleteTeam`, `deleteAccount`)로만 수행합니다.
+- **권한**: 역할별 허용 작업은 설계 문서 6장의 매트릭스를 따릅니다. 화면의 권한 판단은 `TeamPermissions`(도메인)와 `TeamSnapshot.canDelete`로 하고, 최종 판단은 보안 규칙(#20)이 합니다. 팀 삭제와 계정 삭제는 Cloud Functions(`deleteTeam`, `deleteAccount`)로만 수행합니다.
 - **Firestore 저장 전 정리**: base64(`dataUrl`), blob URL(`previewUrl`), raw bytes는 절대 Firestore에 저장하지 않고, Firebase Storage 업로드 후 `url`이 있는 미디어 항목만 `{ type, url, name }` 형태로 저장합니다.
 - **Storage 경로**: `teams/<teamId>/image/<timestamp>_<random>.<ext>` (팀 로고 포함). 레거시 `image/` 경로에는 새로 업로드하지 않습니다.
-- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, 이후 `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
+- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
 
 ## 4. 디자인 & 테마 토큰 (원본 `styles.css` 1:1 매핑)
 
@@ -82,7 +82,7 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 - **의존성 방향**: `Presentation (features/*)` → `Domain (domain/*)` ← `Data (data/*)`
 - **`domain/`**: 순수 Dart 계층. `cloud_firestore`, `firebase_storage`, `shared_preferences`, UI 위젯을 **절대 import하지 않습니다.**
   - `entities/`: 팀 데이터 엔티티 (`RosterPlayer`, `ScheduleGame`, `SkillItem`, `RuleItem`, `TacticItem`, `LineupQuarter`, `MediaItem`) 및 팀 엔티티 (`Team`, `TeamMember`, `JoinRequest`, `UserProfile`, `AuthUser`)
-  - `repositories/`: 추상 Repository 인터페이스 (`TeamDataRepository`: 현재 팀 데이터 6종의 항목 단위 저장, `TeamRepository`: 사용자 문서·팀 생성·초대 코드·가입 요청, `MediaStorageRepository`, `AuthRepository`)
+  - `repositories/`: 추상 Repository 인터페이스 (`TeamDataRepository`: 현재 팀 데이터 6종의 항목 단위 저장, `TeamRepository`: 사용자 문서·팀 생성·초대 코드·가입 요청·멤버 관리(수락·내보내기·위임·팀 삭제), `MediaStorageRepository`, `AuthRepository`)
   - `usecases/`: 핵심 비즈니스 로직만 분리 (D-Day 계산, 지난 경기 자동 종료, 전술보드 좌표 변환, 초대 코드 생성·검증 등 — 단순 1줄 CRUD 위임 UseCase 남발 금지)
 - **`data/`**: `domain/repositories/`의 구현체 계층 (Firestore/LocalCache 데이터소스, Repository 구현, Firebase Storage 구현).
 - **`features/<feature>/` (MVI Presentation)**:

@@ -731,6 +731,43 @@ class _OfflineTeamRepository implements TeamRepository {
     required String uid,
     required String teamId,
   }) => Future.error(_error);
+  @override
+  Stream<List<TeamMember>> watchMembers(String teamId) => Stream.error(_error);
+
+  @override
+  Stream<List<JoinRequest>> watchPendingJoinRequests(String teamId) =>
+      Stream.error(_error);
+
+  @override
+  Future<void> acceptJoinRequest({required JoinRequest request}) =>
+      Future.error(_error);
+
+  @override
+  Future<void> rejectJoinRequest({
+    required JoinRequest request,
+    required String decidedBy,
+  }) => Future.error(_error);
+
+  @override
+  Future<String> regenerateInviteCode(String teamId) => Future.error(_error);
+
+  @override
+  Future<void> renameTeam({required String teamId, required String name}) =>
+      Future.error(_error);
+
+  @override
+  Future<void> removeMember({required String teamId, required String uid}) =>
+      Future.error(_error);
+
+  @override
+  Future<void> transferOwnership({
+    required String teamId,
+    required String fromUid,
+    required String toUid,
+  }) => Future.error(_error);
+
+  @override
+  Future<void> deleteTeam(String teamId) => Future.error(_error);
 }
 
 /// `openTeam` 호출을 기록하는 [TeamDataRepository] (원격 동기화가 열렸는지 확인용).

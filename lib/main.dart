@@ -19,6 +19,7 @@ import 'package:team_basket/features/rules/rules.dart';
 import 'package:team_basket/features/schedule/schedule.dart';
 import 'package:team_basket/features/skills/skills.dart';
 import 'package:team_basket/features/tactics/tactics.dart';
+import 'package:team_basket/features/team/team.dart';
 import 'package:team_basket/firebase_options.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -231,7 +232,7 @@ class _IcfAppState extends State<IcfApp> {
 
   /// 로그인 후 화면: 온보딩(약관·팀 선택)을 마치면 앱 본문을 보여 줍니다.
   Widget _buildSignedIn(BuildContext context, AuthUser user) {
-    final shell = _buildShell(true);
+    final shell = _buildShell(true, user: user);
     final teamRepository = widget.teamRepository;
     if (teamRepository == null) return shell;
     return OnboardingGate(
@@ -244,19 +245,40 @@ class _IcfAppState extends State<IcfApp> {
     );
   }
 
-  Widget _buildShell(bool hasAuth) {
+  /// [user]가 있고 팀 Repository가 있으면 팀 관리 진입점(#19)을 함께 보여 줍니다.
+  Widget _buildShell(bool hasAuth, {AuthUser? user}) {
+    final teamRepository = widget.teamRepository;
+    final canManageTeam = user != null && teamRepository != null;
     return ResponsiveShell(
       currentTab: _currentTab,
       onTabSelected: _selectTab,
       isDark: _themeController.isDark,
       onToggleTheme: _themeController.toggle,
       today: widget.today,
-      sidebarFooter: hasAuth ? const AccountSidebarFooter() : null,
-      child: _buildActiveTab(hasAuth),
+      sidebarFooter: hasAuth
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (canManageTeam)
+                  TeamSidebarEntry(
+                    myUid: user.uid,
+                    teamRepository: teamRepository,
+                  ),
+                const AccountSidebarFooter(),
+              ],
+            )
+          : null,
+      child: _buildActiveTab(
+        hasAuth,
+        teamSection: canManageTeam
+            ? TeamMenuCard(myUid: user.uid, teamRepository: teamRepository)
+            : null,
+      ),
     );
   }
 
-  Widget _buildActiveTab(bool hasAuth) {
+  Widget _buildActiveTab(bool hasAuth, {Widget? teamSection}) {
     return switch (_currentTab) {
       IcfTab.dashboard => DashboardPage(
         onSelectTab: _selectTab,
@@ -272,6 +294,7 @@ class _IcfAppState extends State<IcfApp> {
         onSelectTab: _selectTab,
         isDark: _themeController.isDark,
         onToggleTheme: _themeController.toggle,
+        teamSection: teamSection,
         accountSection: hasAuth ? const AccountMenuCard() : null,
       ),
     };

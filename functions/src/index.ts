@@ -1,13 +1,17 @@
 /**
- * 팀바스켓 소셜 로그인 Cloud Functions.
+ * 팀바스켓 Cloud Functions.
  *
  * - socialSignIn (callable): 카카오/네이버 인가 코드를 받아 서버에서 토큰 교환·프로필 조회 후
  *   Firebase Custom Token을 발급합니다. client secret은 Secret Manager에만 있습니다.
  * - oauthRedirect (HTTPS): Android용 중계. 카카오/네이버가 돌려준 code·state를
  *   `teambasket://oauth?...` 로 넘겨 앱(flutter_web_auth_2)으로 복귀시킵니다.
+ * - deleteTeam (callable): 팀장이 요청하면 팀 문서·하위 컬렉션·초대 코드·Storage 파일을 지웁니다
+ *   (`docs/team-data-design.md` 7.6). 클라이언트 재귀 삭제 대신 서버에서 처리합니다.
  */
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
 import * as logger from "firebase-functions/logger";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { setGlobalOptions } from "firebase-functions/v2";
@@ -23,6 +27,12 @@ import {
   SocialAuthError,
   type SocialProfile,
 } from "./social.js";
+import {
+  deleteTeamFor,
+  parseDeleteTeamRequest,
+  TeamRequestError,
+  type TeamStore,
+} from "./team.js";
 
 setGlobalOptions({ region: "asia-northeast3", maxInstances: 5 });
 initializeApp();
@@ -101,4 +111,47 @@ export const oauthRedirect = onRequest((req, res) => {
       `<!DOCTYPE html><meta charset="utf-8"><title>팀바스켓 로그인</title>` +
         `<p>앱으로 돌아가는 중입니다. 자동으로 이동하지 않으면 <a href="${escaped}">여기</a>를 눌러 주세요.</p>`,
     );
+});
+
+/** Admin SDK로 구현한 팀 저장소 (보안 규칙을 거치지 않으므로 호출자 검증은 deleteTeamFor가 합니다). */
+function adminTeamStore(): TeamStore {
+  const db = getFirestore();
+  return {
+    async getTeam(teamId) {
+      const snap = await db.collection("teams").doc(teamId).get();
+      return snap.exists ? (snap.data() ?? {}) : null;
+    },
+    async getInviteCodeTeamId(code) {
+      const snap = await db.collection("inviteCodes").doc(code).get();
+      const teamId = snap.get("teamId");
+      return snap.exists && typeof teamId === "string" ? teamId : null;
+    },
+    async deleteInviteCode(code) {
+      await db.collection("inviteCodes").doc(code).delete();
+    },
+    async deleteTeamTree(teamId) {
+      await db.recursiveDelete(db.collection("teams").doc(teamId));
+    },
+    async deleteTeamFiles(teamId) {
+      await getStorage().bucket().deleteFiles({ prefix: `teams/${teamId}/` });
+    },
+  };
+}
+
+export const deleteTeam = onCall({ timeoutSeconds: 300 }, async (request) => {
+  try {
+    const teamId = parseDeleteTeamRequest(request.data);
+    const result = await deleteTeamFor(adminTeamStore(), request.auth?.uid, teamId, (e) =>
+      logger.error("deleteTeam storage cleanup failed", { teamId, error: String(e) }),
+    );
+    logger.info("deleteTeam success", { teamId, uid: request.auth?.uid, ...result });
+    return result;
+  } catch (e) {
+    if (e instanceof TeamRequestError) {
+      logger.warn("deleteTeam rejected", { code: e.code, message: e.message });
+      throw new HttpsError(e.code, e.message);
+    }
+    logger.error("deleteTeam failed", e);
+    throw new HttpsError("internal", "팀 삭제 중 서버 오류가 발생했습니다.");
+  }
 });

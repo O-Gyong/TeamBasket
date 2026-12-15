@@ -18,12 +18,16 @@ class MorePage extends StatelessWidget {
     required this.onSelectTab,
     required this.isDark,
     required this.onToggleTheme,
+    this.teamSection,
     this.accountSection,
   });
 
   final ValueChanged<IcfTab> onSelectTab;
   final bool isDark;
   final VoidCallback onToggleTheme;
+
+  /// 상단 '팀' 섹션 위젯 (팀 관리 진입, 로그인 사용 시 주입). `null`이면 섹션을 숨깁니다.
+  final Widget? teamSection;
 
   /// 상단 '계정' 섹션 위젯 (로그인 사용 시 주입). `null`이면 섹션을 숨깁니다.
   final Widget? accountSection;
@@ -44,6 +48,7 @@ class MorePage extends StatelessWidget {
         child: _MoreView(
           isDark: isDark,
           onToggleTheme: onToggleTheme,
+          teamSection: teamSection,
           accountSection: accountSection,
         ),
       ),
@@ -55,11 +60,13 @@ class _MoreView extends StatelessWidget {
   const _MoreView({
     required this.isDark,
     required this.onToggleTheme,
+    this.teamSection,
     this.accountSection,
   });
 
   final bool isDark;
   final VoidCallback onToggleTheme;
+  final Widget? teamSection;
   final Widget? accountSection;
 
   @override
@@ -79,6 +86,12 @@ class _MoreView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (teamSection != null) ...[
+                    _SectionLabel(title: '팀'),
+                    const SizedBox(height: 10),
+                    teamSection!,
+                    const SizedBox(height: 24),
+                  ],
                   if (accountSection != null) ...[
                     _SectionLabel(title: '계정'),
                     const SizedBox(height: 10),

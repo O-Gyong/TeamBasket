@@ -45,6 +45,14 @@ abstract interface class TeamRemoteDataSource {
   });
 
   Future<void> deleteItem(String teamId, TeamDataKey key, String id);
+
+  /// 팀 문서 `teams/{teamId}`를 실시간으로 구독합니다 (없으면 `null`).
+  ///
+  /// 값은 [normalizeRemoteItem]처럼 타임스탬프를 뺀 JSON 호환 맵입니다.
+  Stream<Map<String, dynamic>?> watchTeam(String teamId);
+
+  /// 내 멤버 문서 `teams/{teamId}/members/{uid}`를 실시간으로 구독합니다 (없으면 `null`).
+  Stream<Map<String, dynamic>?> watchMember(String teamId, String uid);
 }
 
 /// Firestore 문서를 로컬 캐시에 저장 가능한 항목 맵으로 바꿉니다.
@@ -143,5 +151,36 @@ class FirestoreTeamDataSource implements TeamRemoteDataSource {
   @override
   Future<void> deleteItem(String teamId, TeamDataKey key, String id) {
     return _items(teamId, key).doc(id).delete();
+  }
+
+  @override
+  Stream<Map<String, dynamic>?> watchTeam(String teamId) {
+    return _watchDoc(_firestore.collection(teamsCollection).doc(teamId));
+  }
+
+  @override
+  Stream<Map<String, dynamic>?> watchMember(String teamId, String uid) {
+    return _watchDoc(
+      _firestore
+          .collection(teamsCollection)
+          .doc(teamId)
+          .collection('members')
+          .doc(uid),
+    );
+  }
+
+  Stream<Map<String, dynamic>?> _watchDoc(
+    DocumentReference<Map<String, dynamic>> ref,
+  ) {
+    return ref
+        .snapshots()
+        // 오프라인 캐시에 아직 없는 문서를 "없음"으로 오인하면 캐시에서 복원한 역할이
+        // 지워지므로, 캐시에서 온 '문서 없음' 결과는 건너뛰고 서버 응답을 기다립니다.
+        .where((doc) => !(doc.metadata.isFromCache && !doc.exists))
+        .map((doc) {
+          final data = doc.data();
+          if (!doc.exists || data == null) return null;
+          return normalizeRemoteItem(doc.id, data);
+        });
   }
 }

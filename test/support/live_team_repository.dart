@@ -82,4 +82,48 @@ class LiveTeamRepository implements TeamRepository {
     required String uid,
     required String teamId,
   }) => _thenRefresh(inner.deleteJoinRequest(uid: uid, teamId: teamId));
+  @override
+  Stream<List<TeamMember>> watchMembers(String teamId) =>
+      inner.watchMembers(teamId);
+
+  @override
+  Stream<List<JoinRequest>> watchPendingJoinRequests(String teamId) =>
+      inner.watchPendingJoinRequests(teamId);
+
+  @override
+  Future<void> acceptJoinRequest({required JoinRequest request}) =>
+      _thenRefresh(inner.acceptJoinRequest(request: request));
+
+  @override
+  Future<void> rejectJoinRequest({
+    required JoinRequest request,
+    required String decidedBy,
+  }) => _thenRefresh(
+    inner.rejectJoinRequest(request: request, decidedBy: decidedBy),
+  );
+
+  @override
+  Future<String> regenerateInviteCode(String teamId) =>
+      inner.regenerateInviteCode(teamId);
+
+  @override
+  Future<void> renameTeam({required String teamId, required String name}) =>
+      inner.renameTeam(teamId: teamId, name: name);
+
+  @override
+  Future<void> removeMember({required String teamId, required String uid}) =>
+      _thenRefresh(inner.removeMember(teamId: teamId, uid: uid));
+
+  @override
+  Future<void> transferOwnership({
+    required String teamId,
+    required String fromUid,
+    required String toUid,
+  }) => _thenRefresh(
+    inner.transferOwnership(teamId: teamId, fromUid: fromUid, toUid: toUid),
+  );
+
+  @override
+  Future<void> deleteTeam(String teamId) =>
+      _thenRefresh(inner.deleteTeam(teamId));
 }

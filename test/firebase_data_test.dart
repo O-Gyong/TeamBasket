@@ -71,8 +71,37 @@ class _FakeTeamRemote implements TeamRemoteDataSource {
     deletes.add((teamId, key, id));
   }
 
+  final Map<String, StreamController<Map<String, dynamic>?>> _docControllers =
+      {};
+
+  StreamController<Map<String, dynamic>?> _docController(String path) {
+    return _docControllers.putIfAbsent(
+      path,
+      StreamController<Map<String, dynamic>?>.broadcast,
+    );
+  }
+
+  /// 팀 문서 실시간 이벤트를 흉내 냅니다.
+  void pushTeam(String teamId, Map<String, dynamic>? data) =>
+      _docController('teams/$teamId').add(data);
+
+  /// 멤버 문서 실시간 이벤트를 흉내 냅니다.
+  void pushMember(String teamId, String uid, Map<String, dynamic>? data) =>
+      _docController('teams/$teamId/members/$uid').add(data);
+
+  @override
+  Stream<Map<String, dynamic>?> watchTeam(String teamId) =>
+      _docController('teams/$teamId').stream;
+
+  @override
+  Stream<Map<String, dynamic>?> watchMember(String teamId, String uid) =>
+      _docController('teams/$teamId/members/$uid').stream;
+
   Future<void> close() async {
     for (final c in _controllers.values) {
+      await c.close();
+    }
+    for (final c in _docControllers.values) {
       await c.close();
     }
   }

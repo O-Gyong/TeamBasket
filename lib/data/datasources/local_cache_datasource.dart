@@ -8,6 +8,7 @@ import 'package:team_basket/domain/entities/team_data_key.dart';
 /// 키 규칙 (`docs/team-data-design.md` 9장):
 /// - `tb_current_team`: 마지막으로 연 팀 ID
 /// - `tb_<teamId>_<collection>`: 팀·컬렉션별 항목 JSON 배열
+/// - `tb_<teamId>_team`: 팀 문서 사본과 내 역할
 ///
 /// 레거시 웹 키 `hoop_<key>`는 읽거나 쓰지 않습니다.
 class LocalCacheDataSource {
@@ -55,6 +56,27 @@ class LocalCacheDataSource {
   ) async {
     final store = await _instance();
     await store.setString(itemsKey(teamId, key), jsonEncode(items));
+  }
+
+  /// [teamId] 팀 문서 사본 캐시 키 (`tb_<teamId>_team`, #19).
+  static String teamInfoKey(String teamId) => '${teamPrefix(teamId)}team';
+
+  /// 팀 문서 사본과 내 역할 (`{ team: {...}, myRole: 'owner' }`). 없으면 `null`.
+  Future<Map<String, dynamic>?> readTeamInfo(String teamId) async {
+    final store = await _instance();
+    final raw = store.getString(teamInfoKey(teamId));
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeTeamInfo(String teamId, Map<String, dynamic> info) async {
+    final store = await _instance();
+    await store.setString(teamInfoKey(teamId), jsonEncode(info));
   }
 
   Future<String?> readLastTeamId() async {

@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:team_basket/data/datasources/firestore_team_datasource.dart';
 import 'package:team_basket/data/datasources/local_cache_datasource.dart';
+import 'package:team_basket/data/repositories/firestore_team_repository.dart'
+    show teamFromFirestore;
 import 'package:team_basket/domain/entities/entities.dart';
 import 'package:team_basket/domain/repositories/team_data_repository.dart';
 
@@ -15,6 +17,8 @@ import 'package:team_basket/domain/repositories/team_data_repository.dart';
 ///   오프라인이면 Firestore SDK가 쓰기를 보관했다가 다시 연결될 때 보냅니다.
 ///   원격 쓰기가 거부되면 `lastError`에 남고, 실시간 스트림이 서버 상태로 되돌립니다.
 /// - 팀이 열려 있지 않으면(로컬 모드) 메모리에만 반영합니다.
+/// - 팀을 열면 팀 문서와 내 멤버 문서도 구독해 스냅샷의 팀 정보·내 역할을 채우고
+///   `tb_<teamId>_team`에 캐시합니다 (#19). 항목 작성자(`createdBy`)도 스냅샷에 담습니다.
 class TeamDataRepositoryImpl implements TeamDataRepository {
   TeamDataRepositoryImpl({
     LocalCacheDataSource? cacheDataSource,
@@ -34,6 +38,9 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
       StreamController<TeamSnapshot>.broadcast();
   final Map<TeamDataKey, StreamSubscription<List<Map<String, dynamic>>>>
   _subscriptions = {};
+
+  /// 팀 문서·내 멤버 문서 구독.
+  final List<StreamSubscription<Map<String, dynamic>?>> _metaSubscriptions = [];
 
   /// 종류별 원본 항목 맵 (`id` → 항목 필드 + `sortOrder`·`createdBy` 등 메타).
   ///
@@ -114,10 +121,28 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
     }
     _uid = uid;
     await _cache.writeLastTeamId(teamId);
-    _emit(_snapshot.copyWith(isInitialized: true));
+    _emit(_snapshot.copyWith(isInitialized: true, myUid: uid));
 
     final remote = _remote;
     if (remote == null) return;
+
+    _metaSubscriptions
+      ..add(
+        remote
+            .watchTeam(teamId)
+            .listen(
+              (data) => _onRemoteTeam(teamId, data),
+              onError: (Object err) => debugPrint('팀 문서 동기화 오류: $err'),
+            ),
+      )
+      ..add(
+        remote
+            .watchMember(teamId, uid)
+            .listen(
+              (data) => _onRemoteMember(teamId, data),
+              onError: (Object err) => debugPrint('멤버 문서 동기화 오류: $err'),
+            ),
+      );
 
     for (final key in TeamDataKey.values) {
       _subscriptions[key] = remote
@@ -165,7 +190,78 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
       _replaceRaw(key, cached);
       next = next.withItems(key, _parseItems(key));
     }
-    _emit(next);
+    final info = await _cache.readTeamInfo(teamId);
+    final cachedTeam = info?['team'];
+    _emit(
+      next.copyWith(
+        authors: _collectAuthors(),
+        team: cachedTeam is Map
+            ? teamFromFirestore(teamId, Map<String, dynamic>.from(cachedTeam))
+            : null,
+        myRole: info?['myRole'] is String
+            ? TeamRole.fromId(info!['myRole'])
+            : null,
+      ),
+    );
+  }
+
+  void _onRemoteTeam(String teamId, Map<String, dynamic>? data) {
+    if (_teamId != teamId || data == null) return;
+    _emit(_snapshot.copyWith(team: teamFromFirestore(teamId, data)));
+    unawaited(_writeTeamInfo());
+  }
+
+  void _onRemoteMember(String teamId, Map<String, dynamic>? data) {
+    if (_teamId != teamId) return;
+    // 문서가 없으면(내보내짐·팀 삭제) 역할을 지웁니다. 팀 닫기는 온보딩 게이트가 합니다.
+    _emit(
+      data == null
+          ? _snapshot.copyWith(clearMyRole: true)
+          : _snapshot.copyWith(myRole: TeamRole.fromId(data['role'])),
+    );
+    unawaited(_writeTeamInfo());
+  }
+
+  Future<void> _writeTeamInfo() async {
+    final teamId = _teamId;
+    if (teamId == null) return;
+    final team = _snapshot.team;
+    try {
+      await _cache.writeTeamInfo(teamId, <String, dynamic>{
+        if (team != null)
+          'team': <String, dynamic>{
+            'name': team.name,
+            'ownerUid': team.ownerUid,
+            'inviteCode': team.inviteCode,
+            'logoUrl': team.logoUrl,
+            'memberCount': team.memberCount,
+          },
+        'myRole': _snapshot.myRole?.id,
+      });
+    } catch (e) {
+      debugPrint('팀 정보 캐시 저장 실패: $e');
+    }
+  }
+
+  /// 원본 항목들의 작성자 맵 ([TeamSnapshot.authors]).
+  Map<String, String> _collectAuthors() {
+    final authors = <String, String>{};
+    for (final key in TeamDataKey.values) {
+      for (final MapEntry(key: id, value: item) in _raw[key]!.entries) {
+        final author = item['createdBy'];
+        if (author is String && author.isNotEmpty) {
+          authors[TeamSnapshot.authorKey(key, id)] = author;
+        }
+      }
+    }
+    return Map.unmodifiable(authors);
+  }
+
+  /// [key] 종류의 항목과 작성자 맵을 원본에 맞춰 바꾼 스냅샷.
+  TeamSnapshot _withItems(TeamSnapshot base, TeamDataKey key) {
+    return base
+        .withItems(key, _parseItems(key))
+        .copyWith(authors: _collectAuthors());
   }
 
   void _onRemoteItems(
@@ -176,9 +272,10 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
     if (_teamId != teamId) return; // 팀을 바꾼 뒤 늦게 도착한 이벤트 무시
     _replaceRaw(key, items);
     _emit(
-      _snapshot
-          .withItems(key, _parseItems(key))
-          .copyWith(isRemoteConnected: true, clearError: true),
+      _withItems(
+        _snapshot,
+        key,
+      ).copyWith(isRemoteConnected: true, clearError: true),
     );
     unawaited(_writeCache(key));
   }
@@ -228,7 +325,7 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
         }
       }
 
-      _emit(_snapshot.withItems(key, _parseItems(key)));
+      _emit(_withItems(_snapshot, key));
       await _writeCache(key);
       _sendRemote(
         key,
@@ -244,7 +341,7 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
     final removed = _raw[key]!.remove(id);
     _entities[key]!.remove(id);
     if (removed == null) return;
-    _emit(_snapshot.withItems(key, _parseItems(key)));
+    _emit(_withItems(_snapshot, key));
     await _writeCache(key);
     _sendRemote(
       key,
@@ -388,6 +485,10 @@ class TeamDataRepositoryImpl implements TeamDataRepository {
       await sub.cancel();
     }
     _subscriptions.clear();
+    for (final sub in _metaSubscriptions) {
+      await sub.cancel();
+    }
+    _metaSubscriptions.clear();
   }
 
   @override
