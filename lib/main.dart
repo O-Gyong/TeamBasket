@@ -13,6 +13,7 @@ import 'package:team_basket/domain/domain.dart';
 import 'package:team_basket/features/auth/auth.dart';
 import 'package:team_basket/features/dashboard/dashboard.dart';
 import 'package:team_basket/features/more/more.dart';
+import 'package:team_basket/features/onboarding/onboarding.dart';
 import 'package:team_basket/features/roster/roster.dart';
 import 'package:team_basket/features/rules/rules.dart';
 import 'package:team_basket/features/schedule/schedule.dart';
@@ -29,6 +30,7 @@ Future<void> main() async {
 
   TeamRemoteDataSource? remoteDataSource;
   AuthRepository? authRepository;
+  TeamRepository? teamRepository;
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -45,6 +47,7 @@ Future<void> main() async {
       authRepository = FirebaseAuthRepository(
         config: AuthConfig.fromEnvironment(),
       );
+      teamRepository = FirestoreTeamRepository();
     }
   } catch (e) {
     debugPrint('Firebase 초기화 실패 — 로컬 캐시 모드로 동작합니다: $e');
@@ -66,7 +69,7 @@ Future<void> main() async {
       repository: repository,
       mediaStorageRepository: mediaStorageRepository,
       authRepository: authRepository,
-      devTeamId: TeamConfig.devTeamId,
+      teamRepository: teamRepository,
     ),
   );
 }
@@ -78,7 +81,7 @@ class IcfApp extends StatefulWidget {
     this.repository,
     this.mediaStorageRepository,
     this.authRepository,
-    this.devTeamId = '',
+    this.teamRepository,
     this.today,
   });
 
@@ -89,9 +92,9 @@ class IcfApp extends StatefulWidget {
   /// 소셜 로그인 Repository. `null`이면(Firebase 초기화 실패·테스트) 로그인 게이트 없이 동작합니다.
   final AuthRepository? authRepository;
 
-  /// 로그인 후 열 팀 ID (#18 온보딩 전까지 개발용 `DEV_TEAM_ID`).
-  /// 비어 있으면 마지막으로 연 팀을 열고, 그것도 없으면 로컬 모드로 동작합니다.
-  final String devTeamId;
+  /// 팀 소속·온보딩 Repository. 로그인 후 약관 동의와 팀 생성·참여를 거쳐 팀을 엽니다.
+  /// `null`이면 온보딩 없이 바로 앱 본문을 보여 줍니다 (테스트·Firebase 미사용).
+  final TeamRepository? teamRepository;
   final DateTime? today;
 
   @override
@@ -136,26 +139,21 @@ class _IcfAppState extends State<IcfApp> {
     }
   }
 
-  /// 로그인하면 팀을 열고, 로그아웃하면 팀을 닫고 그 팀의 로컬 캐시를 지웁니다.
+  /// 로그아웃하면 팀을 닫고 그 팀의 로컬 캐시를 지웁니다.
+  ///
+  /// 팀 열기는 로그인 후 [OnboardingGate]가 소속 팀을 확인한 뒤 합니다.
   void _syncTeamWithAuth(AuthState auth) {
     if (auth.status == AuthStatus.unknown) return;
     final uid = auth.status == AuthStatus.signedIn ? auth.user?.uid : null;
     if (_sessionHandled && uid == _sessionUid) return;
+    final wasSignedIn = _sessionHandled && _sessionUid != null;
     _sessionHandled = true;
     _sessionUid = uid;
 
-    if (uid == null) {
+    // 로그아웃했거나, 로그인 상태에서 다른 계정으로 바뀐 경우 이전 팀을 닫습니다.
+    if (uid == null || wasSignedIn) {
       unawaited(_repository.closeTeam(clearCache: true));
-      return;
     }
-    final teamId = widget.devTeamId.isNotEmpty
-        ? widget.devTeamId
-        : _repository.currentTeamId;
-    if (teamId == null) {
-      debugPrint('열 팀이 없습니다 — DEV_TEAM_ID를 지정하세요 (#18 온보딩 전까지). 로컬 모드로 동작합니다.');
-      return;
-    }
-    unawaited(_repository.openTeam(teamId: teamId, uid: uid));
   }
 
   @override
@@ -223,11 +221,26 @@ class _IcfAppState extends State<IcfApp> {
             darkTheme: AppTheme.dark(),
             themeMode: _themeController.themeMode,
             home: hasAuth
-                ? AuthGate(child: _buildShell(hasAuth))
+                ? AuthGate(builder: _buildSignedIn)
                 : _buildShell(hasAuth),
           );
         },
       ),
+    );
+  }
+
+  /// 로그인 후 화면: 온보딩(약관·팀 선택)을 마치면 앱 본문을 보여 줍니다.
+  Widget _buildSignedIn(BuildContext context, AuthUser user) {
+    final shell = _buildShell(true);
+    final teamRepository = widget.teamRepository;
+    if (teamRepository == null) return shell;
+    return OnboardingGate(
+      key: ValueKey(user.uid),
+      user: user,
+      teamRepository: teamRepository,
+      teamDataRepository: _repository,
+      onSignOut: () => confirmSignOut(context),
+      child: shell,
     );
   }
 

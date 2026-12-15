@@ -47,17 +47,20 @@ flutter run -d chrome --web-port 5000 --dart-define-from-file=config/auth.json
 flutter run -d chrome --dart-define=SKIP_AUTH=true
 ```
 
-## 팀 데이터 (`teams`) — 개발 중 팀 지정
+## 팀 데이터 (`teams`)와 첫 진입 온보딩
 
 데이터는 Firestore `teams/{teamId}` 아래에 팀별로 저장됩니다 (설계: [docs/team-data-design.md](docs/team-data-design.md)). 레거시 `icf-data`는 읽거나 쓰지 않습니다.
-팀 생성·초대 코드 참여 화면(#18)이 생기기 전까지는 **로그인 후 열 팀을 `DEV_TEAM_ID`로 지정**합니다.
 
-```powershell
-# config/auth.json에 "DEV_TEAM_ID": "dev-team" 을 넣거나 직접 지정
-flutter run -d chrome --web-port 5000 --dart-define-from-file=config/auth.json --dart-define=DEV_TEAM_ID=dev-team
-```
+로그인하면 온보딩(#18)이 열 팀을 정합니다.
 
-- 새 팀 ID로 처음 열면 데이터가 비어 있습니다. 기본 스킬·규칙·라인업 시드는 팀 생성 흐름(#18)에서 넣습니다.
-- `SKIP_AUTH=true`로 실행하면 로그인 사용자가 없어 팀을 열지 않고 로컬 모드(메모리)로만 동작합니다.
+1. 처음 로그인하면 `users/{uid}` 문서를 만들고, 현재 버전 이용약관에 동의해야 다음으로 넘어갑니다.
+2. 소속 팀이 있으면 마지막으로 쓴 팀(`users.currentTeamId`)을 바로 엽니다.
+3. 소속 팀이 없으면 **팀 만들기** 또는 **초대 코드로 참여**를 고릅니다.
+   - 팀을 만들면 팀장으로 등록되고 초대 코드가 발급되며, 기본 스킬·규칙·라인업이 시드됩니다.
+   - 초대 코드로 참여하면 가입 요청을 보내고, 팀장이 수락할 때까지 대기 화면이 나옵니다 (수락 화면은 #19).
+
+- 마지막으로 연 팀의 캐시가 있으면 확인을 기다리지 않고 바로 보여 줍니다 (오프라인 우선).
+- `SKIP_AUTH=true`로 실행하면 로그인·온보딩 없이 로컬 모드(메모리)로만 동작합니다.
 - 로그아웃하면 그 팀의 로컬 캐시(`tb_<teamId>_*`)가 지워집니다.
-- Firestore 보안 규칙이 `teams` 경로 쓰기를 막고 있으면 저장이 거부됩니다. 규칙 확정은 #20에서 합니다.
+- Firestore 보안 규칙이 `users`·`teams`·`inviteCodes` 쓰기를 막고 있으면 저장이 거부됩니다. 규칙 확정은 #20에서 합니다.
+- 내 소속 팀·가입 요청은 컬렉션 그룹 쿼리로 찾습니다. Firestore 콘솔에서 `members.uid`, `joinRequests.uid`에 **컬렉션 그룹 범위 단일 필드 색인**을 켜야 합니다 (설계 문서 10장).

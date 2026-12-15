@@ -82,7 +82,7 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
 - **의존성 방향**: `Presentation (features/*)` → `Domain (domain/*)` ← `Data (data/*)`
 - **`domain/`**: 순수 Dart 계층. `cloud_firestore`, `firebase_storage`, `shared_preferences`, UI 위젯을 **절대 import하지 않습니다.**
   - `entities/`: 팀 데이터 엔티티 (`RosterPlayer`, `ScheduleGame`, `SkillItem`, `RuleItem`, `TacticItem`, `LineupQuarter`, `MediaItem`) 및 팀 엔티티 (`Team`, `TeamMember`, `JoinRequest`, `UserProfile`, `AuthUser`)
-  - `repositories/`: 추상 Repository 인터페이스 (`TeamDataRepository`: 현재 팀 데이터 6종의 항목 단위 저장, `TeamRepository`(#18), `MediaStorageRepository`, `AuthRepository`)
+  - `repositories/`: 추상 Repository 인터페이스 (`TeamDataRepository`: 현재 팀 데이터 6종의 항목 단위 저장, `TeamRepository`: 사용자 문서·팀 생성·초대 코드·가입 요청, `MediaStorageRepository`, `AuthRepository`)
   - `usecases/`: 핵심 비즈니스 로직만 분리 (D-Day 계산, 지난 경기 자동 종료, 전술보드 좌표 변환, 초대 코드 생성·검증 등 — 단순 1줄 CRUD 위임 UseCase 남발 금지)
 - **`data/`**: `domain/repositories/`의 구현체 계층 (Firestore/LocalCache 데이터소스, Repository 구현, Firebase Storage 구현).
 - **`features/<feature>/` (MVI Presentation)**:
@@ -104,7 +104,7 @@ lib/
 │   ├── layout/                # ResponsiveShell (사이드바 ↔ 하단탭), IcfTab
 │   └── widgets/               # IcfCard, IcfBadge, MediaPreviewGrid/라이트박스, LinkInputList
 ├── domain/
-│   ├── entities/              # 6개 데이터 엔티티 + MediaItem + DefaultIcfData + Team/TeamMember/JoinRequest/UserProfile/AuthUser
+│   ├── entities/              # 6개 데이터 엔티티 + MediaItem + DefaultTeamData + Team/TeamMember/JoinRequest/UserProfile/AuthUser
 │   ├── repositories/          # 추상 인터페이스 (팀 데이터, TeamRepository, MediaStorageRepository, AuthRepository)
 │   └── usecases/              # 핵심 비즈니스 로직 (ComputeDashboardSummary, 초대 코드 등)
 ├── data/

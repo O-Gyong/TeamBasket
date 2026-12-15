@@ -212,13 +212,21 @@ Repository 인터페이스(#17 구현): `saveRoster(List)`처럼 리스트 전�
 1. `teamId = teams.doc().id`, 초대 코드 생성.
 2. 배치 쓰기: `teams/{teamId}`(ownerUid = me, memberCount = 1), `teams/{teamId}/members/{me}`(role = owner), `inviteCodes/{code}`, `users/{me}.currentTeamId = teamId`.
 3. 초대 코드 충돌(이미 존재)이면 코드를 다시 생성해 재시도 (규칙: `inviteCodes` 생성은 문서가 없을 때만 허용).
-4. 기본 데이터(`DefaultIcfData`의 skills·rules·lineups)는 팀 생성 배치가 **커밋된 뒤 별도 배치**로 클라이언트가 항목별 문서로 시드합니다. 같은 배치에 넣으면 규칙의 `isMember`가 `exists()`(배치 이전 상태)를 보므로 거부됩니다. 시드 항목은 `DefaultIcfData`의 고정 `id`(`k1`, `u1`, `q1` 등)를 문서 ID로 그대로 사용해 재시드가 멱등하도록 합니다 (자동 ID 규칙의 유일한 예외).
+4. 기본 데이터(`DefaultTeamData`의 skills·rules·lineups)는 팀 생성 배치가 **커밋된 뒤 별도 배치**로 클라이언트가 항목별 문서로 시드합니다. 같은 배치에 넣으면 규칙의 `isMember`가 `exists()`(배치 이전 상태)를 보므로 거부됩니다. 시드 항목은 `DefaultTeamData`의 고정 `id`(`k1`, `u1`, `q1` 등)를 문서 ID로 그대로 사용해 재시드가 멱등하도록 합니다 (자동 ID 규칙의 유일한 예외).
 
 ### 7.3 초대 코드로 참여 (#18)
 1. 코드 입력 → `inviteCodes/{code}` 단건 `get`. 없으면 "잘못된 코드".
 2. 이미 멤버면 바로 그 팀으로 진입. 아니면 `teams/{teamId}/joinRequests/{me}` 생성(`status = pending`, `teamName` 복사).
 3. 대기 화면: 내 `joinRequests` 컬렉션 그룹을 구독. `rejected`면 거절 안내 + 요청 삭제(확인) 가능. 문서가 사라지고 `members`에 내가 생기면 팀 진입.
 4. 요청 취소: 본인이 `joinRequests/{me}` 삭제.
+5. 초대 코드 입력은 대소문자·공백·하이픈을 정리한 뒤 형식(8자, 4.5의 문자 집합)을 먼저 검사하고, 형식이 맞을 때만 조회합니다.
+
+### 7.3.1 온보딩 판단 순서와 오프라인 동작 (#18 구현)
+- 판단 순서: `users/{uid}` 확인·생성 → 약관(`termsVersion == 현재 버전`) → 소속 팀(`members` 컬렉션 그룹)이 있으면 `currentTeamId` 우선, 없으면 가장 먼저 가입한 팀을 연다 → 가입 요청(`joinRequests` 컬렉션 그룹)이 있으면 대기 화면 → 둘 다 없으면 팀 만들기/참여 선택.
+- 마지막으로 연 팀의 로컬 캐시(`tb_current_team`)가 있으면 서버 확인을 기다리지 않고 앱 본문을 먼저 보여 주고, **바로 그 팀을 원격으로 열어**(`openTeam`) 실시간 구독과 저장을 켭니다. 캐시 복원만으로는 원격 동기화가 꺼져 있기 때문입니다. 서버 확인이 실패해도(오프라인) 그대로 쓰며, 쓰기는 Firestore 오프라인 큐에 보관됩니다.
+- 메모리에 올라온 팀(원격으로 연 팀이든 캐시로 복원한 팀이든)이 서버 소속 목록에 없으면(내보내짐·팀 삭제·약관 재동의 후 확인) 팀을 닫고 그 팀 캐시를 지운 뒤 선택 화면으로 돌아갑니다. 방금 만든 팀은 소속 목록에 늦게 보일 수 있으므로 닫지 않습니다.
+- 처음 보는 쿼리의 빈 오프라인 캐시 결과는 "소속 팀 없음"으로 판단하지 않도록 건너뜁니다. 그래서 팀이 없는 사용자가 오프라인으로 열면 결과가 오지 않으므로, 로딩 화면에서 10초가 지나면 다시 시도 화면을 보여 주고, 늦게라도 결과가 오면 다음 단계로 넘어갑니다.
+- 초대 코드를 확인한 뒤 입력값을 고치면 확인했던 팀을 지우고 다시 확인하게 합니다 (다른 팀으로 잘못 요청하지 않도록).
 
 ### 7.4 가입 수락·거절 (#19)
 - 수락(트랜잭션): `joinRequests/{uid}` 삭제 → `members/{uid}` 생성(role = member, 프로필 복사) → `teams/{teamId}.memberCount += 1`.
@@ -258,7 +266,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 |---|---|
 | `tb_current_team` | 마지막으로 열었던 `teamId` (오프라인 시작용, `users.currentTeamId`의 로컬 사본) |
 | `tb_<teamId>_<collection>` | 해당 팀·컬렉션 항목 JSON 배열 (`sortOrder` 순) |
-| `tb_<teamId>_team` | 팀 문서 사본 (이름·로고·내 역할) — 팀 문서를 읽는 #18·#19에서 추가 |
+| `tb_<teamId>_team` | 팀 문서 사본 (이름·로고·내 역할) — 팀 문서를 읽는 #19에서 추가 (#18은 팀 문서를 읽지 않음) |
 
 - 레거시 키 `hoop_<key>`는 `icf-data` 전용으로 남기고 새 코드는 쓰지 않습니다. #26 이후 삭제합니다.
 - 팀 나가기·내보내기·삭제가 감지되면 해당 `tb_<teamId>_*` 키를 지웁니다.
