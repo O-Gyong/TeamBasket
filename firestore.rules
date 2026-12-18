@@ -1,0 +1,149 @@
+rules_version = '2';
+
+// 팀바스켓 Firestore 보안 규칙 (#20).
+// 설계: docs/team-data-design.md 6장(권한 매트릭스), 7장(플로우), 10장(규칙).
+// 테스트: rules-test/ (Firebase 에뮬레이터, `npm --prefix rules-test test`).
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    function teamPath(teamId) {
+      return /databases/$(db)/documents/teams/$(teamId);
+    }
+    function memberPath(teamId, uid) {
+      return /databases/$(db)/documents/teams/$(teamId)/members/$(uid);
+    }
+    // 아래 함수는 요청 직전 상태를 봅니다. 같은 배치에서 만드는 문서는 getAfter로 확인합니다.
+    function isMember(teamId) { return exists(memberPath(teamId, me())); }
+    function roleOf(teamId) { return get(memberPath(teamId, me())).data.role; }
+    function isStaff(teamId) { return isMember(teamId) && roleOf(teamId) in ['owner', 'manager']; }
+    function isOwner(teamId) { return isMember(teamId) && roleOf(teamId) == 'owner'; }
+
+    function isDataCollection(c) {
+      return c in ['roster', 'schedule', 'skills', 'rules', 'tactics', 'lineups'];
+    }
+    // 비용 보호용 상한. 화면 검증(TeamNames, 30자)보다 넉넉하게 둡니다.
+    function isTeamName(name) { return name is string && name.size() > 0 && name.size() <= 60; }
+    function isInviteCode(code) { return code.matches('^[A-Z0-9]{8}$'); }
+
+    // 일반 멤버의 "나가기": 같은 트랜잭션에서 내 members 문서가 사라지고 memberCount만 1 감소 (7.5).
+    function isSelfLeave(teamId) {
+      return isMember(teamId)
+        && !existsAfter(memberPath(teamId, me()))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount', 'updatedAt'])
+        && request.resource.data.memberCount == resource.data.memberCount - 1;
+    }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && uid == me();
+    }
+
+    // 초대 코드: 비멤버의 단건 조회 전용 (4.5). 목록 조회는 막아 팀 탐색을 차단합니다.
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      // 팀 생성 배치(getAfter로 새 팀의 팀장 확인) 또는 운영진의 재발급.
+      allow create: if signedIn() && isInviteCode(code)
+        && isTeamName(request.resource.data.teamName)
+        && (isStaff(request.resource.data.teamId)
+            || getAfter(teamPath(request.resource.data.teamId)).data.ownerUid == me());
+      // 팀 이름 변경 시 teamName 동기화. 가리키는 팀은 바꿀 수 없습니다.
+      allow update: if signedIn() && isStaff(resource.data.teamId)
+        && request.resource.data.teamId == resource.data.teamId
+        && isTeamName(request.resource.data.teamName);
+      allow delete: if signedIn() && isStaff(resource.data.teamId);
+    }
+
+    match /teams/{teamId} {
+      allow read: if signedIn() && isMember(teamId);
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberCount == 1
+        && isTeamName(request.resource.data.name)
+        && isInviteCode(request.resource.data.inviteCode);
+      // 운영진은 팀 정보를 고칠 수 있고, 팀장 변경(위임)은 팀장만 합니다.
+      allow update: if signedIn() && (
+        (isStaff(teamId)
+          && isTeamName(request.resource.data.name)
+          && (request.resource.data.ownerUid == resource.data.ownerUid || isOwner(teamId)))
+        || isSelfLeave(teamId));
+      allow delete: if false; // deleteTeam Cloud Function(Admin SDK) 전용
+
+      match /members/{uid} {
+        allow read: if signedIn() && (uid == me() || isMember(teamId));
+        allow create: if signedIn()
+          && request.resource.data.uid == uid
+          && request.resource.data.teamId == teamId
+          && (
+            // 팀 생성 배치: 자기 자신을 팀장으로
+            (uid == me() && request.resource.data.role == 'owner'
+              && getAfter(teamPath(teamId)).data.ownerUid == me())
+            // 가입 수락: 운영진이 요청자를 팀원으로 (요청 삭제와 같은 트랜잭션)
+            || (isStaff(teamId) && request.resource.data.role == 'member'
+              && exists(/databases/$(db)/documents/teams/$(teamId)/joinRequests/$(uid))));
+        allow update: if signedIn()
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.teamId == resource.data.teamId
+          && (
+            (uid == me() && request.resource.data.role == resource.data.role) // 내 프로필 사본 갱신
+            || isOwner(teamId));                                             // 역할 변경·위임
+        allow delete: if signedIn() && (
+          (uid == me() && resource.data.role != 'owner')                     // 나가기
+          || (isStaff(teamId) && resource.data.role == 'member')             // 팀원 내보내기
+          || (isOwner(teamId) && resource.data.role != 'owner'));            // 운영진 내보내기
+      }
+
+      match /joinRequests/{uid} {
+        allow read: if signedIn() && (uid == me() || isStaff(teamId));
+        allow create: if signedIn() && uid == me() && !isMember(teamId)
+          && request.resource.data.uid == uid
+          && request.resource.data.teamId == teamId
+          && request.resource.data.status == 'pending';
+        allow update: if signedIn()
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.teamId == resource.data.teamId
+          && (
+            // 운영진의 거절
+            (isStaff(teamId) && request.resource.data.status == 'rejected')
+            // 요청자 본인의 재요청 (rejected → pending 덮어쓰기, 4.4)
+            || (uid == me() && !isMember(teamId)
+              && resource.data.status == 'rejected'
+              && request.resource.data.status == 'pending'));
+        // 요청 취소(본인), 수락 트랜잭션·정리(운영진)
+        allow delete: if signedIn() && (uid == me() || isStaff(teamId));
+      }
+
+      // 데이터 6종. 와일드카드가 members/joinRequests에도 매칭되므로 모든 동작에서 컬렉션 이름을 제한합니다.
+      // createdBy가 없는 항목(작성자 불명)은 팀장·운영진만 삭제합니다 (7.9).
+      match /{collection}/{itemId} {
+        allow read: if signedIn() && isDataCollection(collection) && isMember(teamId);
+        allow create: if signedIn() && isDataCollection(collection) && isMember(teamId)
+          && request.resource.data.id == itemId
+          && request.resource.data.createdBy == me()
+          && request.resource.data.updatedBy == me();
+        allow update: if signedIn() && isDataCollection(collection) && isMember(teamId)
+          && request.resource.data.id == itemId
+          && request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null)
+          && request.resource.data.updatedBy == me();
+        allow delete: if signedIn() && isDataCollection(collection) && isMember(teamId)
+          && (resource.data.get('createdBy', null) == me() || isStaff(teamId));
+      }
+    }
+
+    // 컬렉션 그룹 쿼리(소속 팀·대기 요청): 경로 변수가 아닌 필드로 검증해야 쿼리가 통과합니다.
+    // 클라이언트는 반드시 where('uid', '==', myUid)를 붙입니다.
+    match /{path=**}/members/{memberId} {
+      allow read: if signedIn() && resource.data.uid == me();
+    }
+    match /{path=**}/joinRequests/{requestId} {
+      allow read: if signedIn() && resource.data.uid == me();
+    }
+
+    // 레거시(main 브랜치 웹): 로그인 없이 읽고 씁니다. #26 전환 전까지 현행 동작 유지, 전환 후 쓰기 차단.
+    // 배포 전 콘솔의 현재 규칙과 대조하세요 (docs/team-data-design.md 10장).
+    match /icf-data/{doc} {
+      allow read, write: if true;
+    }
+  }
+}

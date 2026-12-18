@@ -62,8 +62,7 @@ flutter run -d chrome --dart-define=SKIP_AUTH=true
 - 마지막으로 연 팀의 캐시가 있으면 확인을 기다리지 않고 바로 보여 줍니다 (오프라인 우선).
 - `SKIP_AUTH=true`로 실행하면 로그인·온보딩 없이 로컬 모드(메모리)로만 동작합니다.
 - 로그아웃하면 그 팀의 로컬 캐시(`tb_<teamId>_*`)가 지워집니다.
-- Firestore 보안 규칙이 `users`·`teams`·`inviteCodes` 쓰기를 막고 있으면 저장이 거부됩니다. 규칙 확정은 #20에서 합니다.
-- 내 소속 팀·가입 요청은 컬렉션 그룹 쿼리로 찾습니다. Firestore 콘솔에서 `members.uid`, `joinRequests.uid`에 **컬렉션 그룹 범위 단일 필드 색인**을 켜야 합니다 (설계 문서 10장).
+- 보안 규칙(`firestore.rules`·`storage.rules`)과 컬렉션 그룹 색인(`firestore.indexes.json`)을 배포해야 실제 Firebase에서 동작합니다. 아래 '보안 규칙 (#20)'을 보세요.
 
 ## 팀 관리 (#19)
 
@@ -79,3 +78,33 @@ flutter run -d chrome --dart-define=SKIP_AUTH=true
 
 - 운영진 역할은 스키마에만 있고, 지정하는 화면은 아직 없습니다 (결정 D1).
 - 팀 삭제는 Cloud Function `deleteTeam`이 팀 문서·하위 컬렉션·초대 코드·Storage `teams/<teamId>/` 파일을 지웁니다. 함수를 배포해야 동작합니다: `cd functions && npm run deploy`.
+
+## 보안 규칙 (#20)
+
+| 파일 | 내용 |
+|---|---|
+| `firestore.rules` | `users`·`teams`·`inviteCodes` 권한 (설계 문서 6·10장), 레거시 `icf-data`는 현행 유지 |
+| `storage.rules` | `teams/<teamId>/image/` 팀 멤버만 읽기·업로드(이미지, 5MB 미만, 덮어쓰기 불가), 삭제는 팀장·운영진. 레거시 `image/`는 현행 유지 |
+| `firestore.indexes.json` | `members.uid`, `joinRequests.uid` 컬렉션 그룹 색인 |
+| `rules-test/` | Firebase 에뮬레이터로 규칙을 검사하는 테스트 (앱이 쓰는 배치·트랜잭션 모양 그대로) |
+
+규칙 테스트 (실제 프로젝트는 건드리지 않고 `demo-teambasket` 에뮬레이터에서 돕니다). **JDK 21 이상**이 필요합니다.
+
+```bash
+cd rules-test
+npm install
+# JAVA_HOME이 JDK 21 이상을 가리키게 한 뒤
+npm test
+```
+
+배포 (운영 프로젝트 `icf-inchangfriend`에 바로 반영됩니다):
+
+```bash
+cd rules-test
+npx firebase login
+npx firebase deploy --config ../firebase.json --only firestore:rules,firestore:indexes,storage
+```
+
+- **배포 전 확인**: 배포하면 콘솔의 현재 규칙이 통째로 바뀝니다. 콘솔의 현재 `icf-data`·`image/` 규칙이 이 파일의 레거시 블록(로그인 없이 읽기·쓰기)과 같은지 먼저 확인하세요. 레거시 웹이 계속 써야 합니다.
+- 처음 배포할 때 Storage 규칙이 Firestore를 읽도록 권한을 허용할지 묻습니다. 허용해야 팀 멤버 확인이 됩니다.
+- 색인 배포가 파일에 없는 기존 색인을 지울지 물으면, 무엇인지 확인한 뒤 답하세요.

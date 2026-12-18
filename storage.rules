@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// 팀바스켓 Storage 보안 규칙 (#20). 설계: docs/team-data-design.md 8장, 10장.
+// 팀 멤버 여부는 Firestore members 문서로 확인합니다 (배포 시 Storage→Firestore 접근 권한 허용 필요).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function memberDoc(teamId) {
+      return /databases/(default)/documents/teams/$(teamId)/members/$(request.auth.uid);
+    }
+    function isTeamMember(teamId) {
+      return request.auth != null && firestore.exists(memberDoc(teamId));
+    }
+    function isTeamStaff(teamId) {
+      return isTeamMember(teamId)
+        && firestore.get(memberDoc(teamId)).data.role in ['owner', 'manager'];
+    }
+
+    // 팀 이미지: teams/<teamId>/image/<timestamp>_<random>.<ext>
+    match /teams/{teamId}/image/{fileName} {
+      allow read: if isTeamMember(teamId);
+      // 새 업로드만 허용합니다 (다른 사람 이미지 덮어쓰기 방지). 이미지, 5MB 미만.
+      // 앱은 1920px·JPEG로 줄여 올리므로 보통 1MB 안팎입니다.
+      allow create: if isTeamMember(teamId)
+        && resource == null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow update: if false;
+      // 삭제는 팀장·운영진 (팀 삭제 시 파일 정리는 deleteTeam Function이 합니다).
+      allow delete: if isTeamStaff(teamId);
+    }
+
+    // 레거시(main 브랜치 웹): 로그인 없이 업로드합니다. #26 전환 전까지 현행 동작 유지, 전환 후 읽기 전용.
+    // 배포 전 콘솔의 현재 규칙과 대조하세요 (docs/team-data-design.md 10장).
+    match /image/{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}

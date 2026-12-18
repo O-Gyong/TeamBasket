@@ -123,6 +123,10 @@ lib/
     └── more/                  # 모바일 하단 '더보기' 허브 (스킬·경기 규칙·설정)
 
 functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급, deleteTeam, deleteAccount
+firestore.rules                # Firestore 보안 규칙 (#20) — 레거시 icf-data 블록은 #26까지 현행 유지
+storage.rules                  # Storage 보안 규칙 (#20) — 레거시 image/ 블록은 #26까지 현행 유지
+firestore.indexes.json         # members.uid·joinRequests.uid 컬렉션 그룹 색인
+rules-test/                    # 보안 규칙 에뮬레이터 테스트 (npm test, JDK 21+)
 docs/
 ├── team-data-design.md        # 팀 단위 데이터 구조 설계 (#15) — 데이터·팀 기능 이슈의 기준 문서
 └── social-login-setup.md      # 소셜 로그인 콘솔 설정 절차
@@ -139,3 +143,4 @@ docs/
 3. Web 빌드 호환성 확인 (`flutter build web` 또는 웹 타겟 컴파일 오류 없음)
 4. 레거시 웹(`main`) 대비 누락된 기능·데이터 필드 없음 확인 (#26 전환 완료 시 이 항목은 제거)
 5. `teams` 관련 변경은 `docs/team-data-design.md`와 일치하는지 확인 (다르게 결정했다면 문서를 먼저 수정)
+6. Firestore 쓰기 모양(필드·배치·트랜잭션)이나 `firestore.rules`·`storage.rules`를 바꿨다면 `rules-test`에 경우를 추가하고 `cd rules-test && npm test` 통과 확인. 규칙 배포는 사용자 확인 후에만 합니다.

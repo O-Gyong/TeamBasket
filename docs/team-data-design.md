@@ -267,7 +267,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 
 - 기존 `image/<timestamp>_<random>.<ext>` 파일명 규칙을 그대로 두고 `teams/{teamId}/` 접두어만 붙입니다. 현재 업로드 코드는 접두어 추가만으로 대응됩니다 (#17).
 - 팀 로고도 같은 폴더를 사용합니다.
-- 규칙(#20 초안): 경로 팀의 멤버만 읽기·쓰기, `contentType`은 `image/*`, 크기 **5MB 이하**(앱이 업로드 전 JPEG 압축하므로 충분), 삭제는 owner/manager.
+- 규칙(#20, `storage.rules`): 경로 팀의 멤버만 읽기·업로드, `contentType`은 `image/*`, 크기 **5MB 미만**(앱이 업로드 전 JPEG 압축하므로 충분), **덮어쓰기 불가**(새 파일만, 다른 사람 이미지 교체 방지), 삭제는 owner/manager.
 - 항목 삭제 시 참조하던 파일 정리는 첫 출시 범위 밖입니다. `deleteTeam`에서 폴더 전체 삭제로만 회수합니다.
 - 레거시 `image/` 경로는 동결합니다. 이전(#26) 시 `media.url`은 토큰이 포함된 다운로드 URL이므로 **URL을 그대로 복사**하면 팀 경로로 파일을 옮기지 않아도 표시됩니다. 파일 이동은 선택 사항으로 둡니다.
 
@@ -282,161 +282,32 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 - 레거시 키 `hoop_<key>`는 `icf-data` 전용으로 남기고 새 코드는 쓰지 않습니다. #26 이후 삭제합니다.
 - 팀 나가기·내보내기·삭제가 감지되면 해당 `tb_<teamId>_*` 키를 지웁니다.
 
-## 10. 보안 규칙 초안 (#20에서 확정)
+## 10. 보안 규칙 (#20 확정)
 
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{db}/documents {
-    function signedIn() { return request.auth != null; }
-    function me() { return request.auth.uid; }
-    function memberPath(teamId, uid) {
-      return /databases/$(db)/documents/teams/$(teamId)/members/$(uid);
-    }
-    function isMember(teamId) { return exists(memberPath(teamId, me())); }
-    function roleOf(teamId) { return get(memberPath(teamId, me())).data.role; }
-    function isStaff(teamId) { return isMember(teamId) && roleOf(teamId) in ['owner', 'manager']; }
-    function isOwner(teamId) { return isMember(teamId) && roleOf(teamId) == 'owner'; }
-    function isDataCollection(c) {
-      return c in ['roster', 'schedule', 'skills', 'rules', 'tactics', 'lineups'];
-    }
-    // 일반 멤버의 "나가기": 같은 트랜잭션에서 내 members 문서가 사라지고 memberCount만 1 감소
-    function isSelfLeave(teamId) {
-      return isMember(teamId)
-        && !existsAfter(memberPath(teamId, me()))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount', 'updatedAt'])
-        && request.resource.data.memberCount == resource.data.memberCount - 1;
-    }
+규칙 원본은 저장소 루트의 `firestore.rules`, `storage.rules`, 색인은 `firestore.indexes.json`입니다. 이 장은 원칙과 초안 대비 바뀐 점만 적습니다. 규칙을 바꾸면 이 문서와 `rules-test/`를 함께 고칩니다.
 
-    match /users/{uid} {
-      allow read, write: if signedIn() && uid == me();
-    }
+**원칙**
+- 팀 문서·멤버·데이터 6종은 그 팀 멤버만 읽습니다. 쓰기는 6장 매트릭스를 따르며, 역할은 `teams/{teamId}/members/{내 uid}.role`로 판단합니다 (`isMember`·`isStaff`·`isOwner`, 호출당 문서 읽기 1회).
+- 같은 배치에서 새로 만드는 문서는 `getAfter`/`existsAfter`로 확인합니다: 팀 생성 배치의 팀장 멤버·초대 코드, 일반 멤버 나가기(`isSelfLeave`).
+- 가입 수락은 요청 문서가 있을 때만(`exists(joinRequests/{uid})`) 운영진이 `member` 역할로 멤버를 만들 수 있습니다. 요청 삭제와 같은 트랜잭션이어도 `exists`는 요청 직전 상태를 봅니다.
+- 데이터 6종 와일드카드(`{collection}/{itemId}`)는 `members`·`joinRequests`에도 매칭되므로 모든 동작에서 컬렉션 이름을 제한합니다.
+- 컬렉션 그룹 쿼리(소속 팀·내 가입 요청)는 경로 변수가 아닌 필드(`resource.data.uid == me()`)로 검증합니다. 클라이언트 쿼리는 반드시 `where('uid', '==', myUid)`를 붙이며, 필터 없는 쿼리는 거부됩니다. 색인은 `members.uid`, `joinRequests.uid`의 컬렉션 그룹 범위 단일 필드 색인입니다.
+- 초대 코드는 단건 `get`만 허용하고 목록 조회를 막습니다.
+- 팀 문서 삭제는 규칙으로 막고 `deleteTeam` Function(Admin SDK)만 합니다.
+- 레거시 `icf-data`, Storage `image/`는 로그인 없이 읽고 쓰는 현행 동작을 유지합니다 (#26 이후 쓰기 차단). **배포 전 콘솔의 현재 규칙과 대조**합니다.
 
-    match /inviteCodes/{code} {
-      allow get: if signedIn();
-      allow list: if false;
-      // 팀 생성 배치(getAfter로 새 팀의 owner 확인) 또는 운영진의 재발급만 허용
-      allow create: if signedIn()
-        && (isStaff(request.resource.data.teamId)
-            || getAfter(/databases/$(db)/documents/teams/$(request.resource.data.teamId)).data.ownerUid == me());
-      // 팀 이름 변경 시 teamName 동기화 (teamId는 변경 불가)
-      allow update: if signedIn() && isStaff(resource.data.teamId)
-        && request.resource.data.teamId == resource.data.teamId;
-      allow delete: if signedIn() && isStaff(resource.data.teamId);
-    }
+**초안 대비 바뀐 점**
+- 비용 보호용 형식 검사 추가: 팀 이름은 1~60자 문자열(화면 검증 30자보다 넉넉하게), 초대 코드는 `^[A-Z0-9]{8}$`.
+- 데이터 항목 생성은 `createdBy`와 `updatedBy`가 모두 나여야 하고, 수정은 `id`가 문서 ID와 같아야 합니다.
+- `createdBy`가 없는 항목(작성자 불명)도 규칙 오류 없이 평가되도록 `get('createdBy', null)`을 씁니다. 이런 항목은 팀장·운영진만 삭제합니다.
+- Storage는 `teams/{teamId}/image/{fileName}`만 허용하고(다른 하위 폴더 불가), **새 파일 업로드만** 허용합니다(`resource == null`, 덮어쓰기 불가).
 
-    match /teams/{teamId} {
-      allow read: if signedIn() && isMember(teamId);
-      allow create: if signedIn() && request.resource.data.ownerUid == me()
-        && request.resource.data.memberCount == 1;
-      allow update: if signedIn() && (
-        (isStaff(teamId)
-          && (request.resource.data.ownerUid == resource.data.ownerUid || isOwner(teamId)))
-        || isSelfLeave(teamId));
-      allow delete: if false; // deleteTeam Function 전용
+**테스트** (`rules-test/`, JDK 21 이상): `cd rules-test && npm test`가 에뮬레이터(`demo-teambasket`)를 띄워 앱의 실제 쓰기 모양(팀 생성 배치, 수락 트랜잭션, 거절·재요청, 재발급, 이름 변경, 내보내기·나가기, 위임, 항목 작성·수정·삭제, 이미지 업로드·삭제, 레거시 경로)으로 허용·거부를 확인합니다.
 
-      match /members/{uid} {
-        allow read: if signedIn() && (uid == me() || isMember(teamId));
-        allow create: if signedIn()
-          && request.resource.data.uid == uid
-          && request.resource.data.teamId == teamId
-          && (
-            // 팀 생성 배치: 자기 자신을 owner로
-            (uid == me() && request.resource.data.role == 'owner'
-              && getAfter(/databases/$(db)/documents/teams/$(teamId)).data.ownerUid == me())
-            // 가입 수락: 운영진이 대기 요청자를 member로
-            || (isStaff(teamId) && request.resource.data.role == 'member'
-              && exists(/databases/$(db)/documents/teams/$(teamId)/joinRequests/$(uid))));
-        allow update: if signedIn()
-          && request.resource.data.uid == resource.data.uid
-          && request.resource.data.teamId == resource.data.teamId
-          && (
-            (uid == me() && request.resource.data.role == resource.data.role) // 프로필 갱신
-            || isOwner(teamId));                                             // 역할 변경·위임
-        allow delete: if signedIn() && (
-          (uid == me() && resource.data.role != 'owner')                     // 나가기
-          || (isStaff(teamId) && resource.data.role == 'member')             // 내보내기
-          || (isOwner(teamId) && resource.data.role != 'owner'));
-      }
-
-      match /joinRequests/{uid} {
-        allow read: if signedIn() && (uid == me() || isStaff(teamId));
-        allow create: if signedIn() && uid == me() && !isMember(teamId)
-          && request.resource.data.uid == uid
-          && request.resource.data.teamId == teamId
-          && request.resource.data.status == 'pending';
-        allow update: if signedIn()
-          && request.resource.data.uid == resource.data.uid
-          && request.resource.data.teamId == resource.data.teamId
-          && (
-            // 운영진의 거절
-            (isStaff(teamId) && request.resource.data.status == 'rejected')
-            // 요청자 본인의 재요청 (rejected → pending 덮어쓰기)
-            || (uid == me() && !isMember(teamId)
-              && resource.data.status == 'rejected'
-              && request.resource.data.status == 'pending'));
-        allow delete: if signedIn() && (uid == me() || isStaff(teamId));
-      }
-
-      // 데이터 6종. 와일드카드가 members/joinRequests에도 매칭되므로 네 동작 모두 컬렉션 이름을 제한
-      match /{collection}/{itemId} {
-        allow read: if signedIn() && isDataCollection(collection) && isMember(teamId);
-        allow create: if signedIn() && isDataCollection(collection) && isMember(teamId)
-          && request.resource.data.id == itemId
-          && request.resource.data.createdBy == me();
-        allow update: if signedIn() && isDataCollection(collection) && isMember(teamId)
-          && request.resource.data.id == resource.data.id
-          && request.resource.data.createdBy == resource.data.createdBy
-          && request.resource.data.updatedBy == me();
-        allow delete: if signedIn() && isDataCollection(collection) && isMember(teamId)
-          && (resource.data.createdBy == me() || isStaff(teamId));
-      }
-    }
-
-    // 컬렉션 그룹 쿼리: 경로 변수가 아닌 필드(resource.data.uid)로 검증해야 쿼리가 통과함
-    match /{path=**}/members/{memberId} {
-      allow read: if signedIn() && resource.data.uid == me();
-    }
-    match /{path=**}/joinRequests/{requestId} {
-      allow read: if signedIn() && resource.data.uid == me();
-    }
-
-    // 레거시: 전환 전까지 현행 규칙 유지, #26 이후 쓰기 차단
-    match /icf-data/{doc} { allow read, write: if true; }
-  }
-}
-```
-
-```javascript
-service firebase.storage {
-  match /b/{bucket}/o {
-    function isTeamMember(teamId) {
-      return request.auth != null
-        && firestore.exists(/databases/(default)/documents/teams/$(teamId)/members/$(request.auth.uid));
-    }
-    function isTeamStaff(teamId) {
-      return isTeamMember(teamId)
-        && firestore.get(/databases/(default)/documents/teams/$(teamId)/members/$(request.auth.uid)).data.role
-             in ['owner', 'manager'];
-    }
-    match /teams/{teamId}/{allPaths=**} {
-      allow read: if isTeamMember(teamId);
-      // 업로드·덮어쓰기: 멤버, 이미지, 5MB 이하
-      allow create, update: if isTeamMember(teamId)
-        && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
-      // 삭제: request.resource가 null이므로 별도 규칙 (8장 정책: owner/manager)
-      allow delete: if isTeamStaff(teamId);
-    }
-    match /image/{allPaths=**} { allow read, write: if true; } // 레거시, #26 이후 읽기 전용
-  }
-}
-```
-
-- `isMember`/`isStaff`는 호출당 문서 읽기 1회를 소모합니다. 규칙 평가 비용은 허용 범위이며, App Check(#20)와 함께 적용합니다.
-- 컬렉션 그룹 쿼리는 Firestore 콘솔에서 `members.uid`, `joinRequests.uid`에 **컬렉션 그룹 범위 단일 필드 색인** 활성화가 필요합니다.
-- 클라이언트 쿼리는 반드시 `where('uid', '==', myUid)` 필터를 포함해야 합니다. 필터 없는 컬렉션 그룹 `list`는 규칙을 만족할 수 없어 거부됩니다.
-- 규칙은 `firebase emulators:exec`로 단위 테스트(#20)해 위 플로우(팀 생성 배치, 수락 트랜잭션, 일반 멤버 나가기, 재요청, 재발급)가 모두 통과하는지 확인합니다.
+**아직 하지 않은 것 (#20 남은 항목)**
+- **App Check**: 강제(enforce)하면 App Check가 없는 레거시 웹(`main`)의 `icf-data`·`image/` 접근이 막히므로 #26 전환 뒤에 강제합니다. 앱 쪽 적용은 웹 reCAPTCHA 키와 Android Play Integrity(Firebase Android 앱 등록, #16)가 필요합니다.
+- **예산 알림**: Google Cloud 콘솔 > 결제 > 예산 및 알림에서 설정합니다 (코드 작업 없음).
+- 멤버가 팀 문서를 고치지 않고 자기 멤버 문서만 지우면 `memberCount`가 실제보다 1 많게 남습니다. 앱은 항상 한 트랜잭션으로 처리하므로 표시용 값의 오차로 허용합니다.
 
 ## 11. 레거시 `icf-data` → `teams` 이전 매핑 (#26)
 

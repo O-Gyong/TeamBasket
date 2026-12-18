@@ -71,3 +71,6 @@ web/flutter_bootstrap.js
 
 # Local hook runtime state
 .agents/.state/
+
+# Firebase 보안 규칙 테스트
+rules-test/node_modules/
