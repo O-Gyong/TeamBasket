@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "644959323009",
+    "firebase_url": "https://teambasket-3e077-default-rtdb.firebaseio.com",
+    "project_id": "teambasket-3e077",
+    "storage_bucket": "teambasket-3e077.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:644959323009:android:c3ef77dcb432ba85f59e80",
+        "android_client_info": {
+          "package_name": "com.teambasket.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "644959323009-lllrf8fahdc1cua97vp0kkstbd73liiv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBX5Eu_9F8le8iECJM1xiFNilBS9wpbfUQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "644959323009-lllrf8fahdc1cua97vp0kkstbd73liiv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

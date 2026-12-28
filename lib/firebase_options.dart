@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart'
 /// Firebase 플랫폼별 초기화 옵션.
 ///
 /// 앱이 쓰는 프로젝트는 `teambasket-3e077`입니다 (`AGENTS.md` 3장).
-/// **아래 값은 아직 옛 ICF 프로젝트(`icf-inchangfriend`)의 것이라 교체가 필요합니다.**
-/// Firebase CLI 로그인 뒤 `flutterfire configure --project teambasket-3e077`를 실행하면
-/// 이 파일과 `android/app/google-services.json`이 새 프로젝트 값으로 다시 생성됩니다 (#16).
+/// 값은 Firebase CLI `apps:sdkconfig`로 받은 웹·Android 앱 등록 정보입니다 (#16).
+/// Realtime Database는 쓰지 않으므로 `databaseURL`은 넣지 않습니다.
 class DefaultFirebaseOptions {
   const DefaultFirebaseOptions._();
 
@@ -24,23 +23,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBGqADhFYbr_7KI590WHmt1MHGXexOa79E',
-    appId: '1:680680923499:web:84f36425015960c9ff2c2e',
-    messagingSenderId: '680680923499',
-    projectId: 'icf-inchangfriend',
-    authDomain: 'icf-inchangfriend.firebaseapp.com',
-    databaseURL: 'https://icf-inchangfriend-default-rtdb.firebaseio.com',
-    storageBucket: 'icf-inchangfriend.firebasestorage.app',
-    measurementId: 'G-QFS6X2EF5X',
+    apiKey: 'AIzaSyBHqwUi0i8CJCMuZ3PgcU_GeXFZHeowxxU',
+    appId: '1:644959323009:web:ed5794c5f19e3aaef59e80',
+    messagingSenderId: '644959323009',
+    projectId: 'teambasket-3e077',
+    authDomain: 'teambasket-3e077.firebaseapp.com',
+    storageBucket: 'teambasket-3e077.firebasestorage.app',
+    measurementId: 'G-RKDL9NKBE6',
   );
 
-  // Android 앱(`com.teambasket.app`)은 새 프로젝트에 등록 후 `flutterfire configure`로 갱신합니다.
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBGqADhFYbr_7KI590WHmt1MHGXexOa79E',
-    appId: '1:680680923499:android:84f36425015960c9ff2c2e',
-    messagingSenderId: '680680923499',
-    projectId: 'icf-inchangfriend',
-    databaseURL: 'https://icf-inchangfriend-default-rtdb.firebaseio.com',
-    storageBucket: 'icf-inchangfriend.firebasestorage.app',
+    apiKey: 'AIzaSyBX5Eu_9F8le8iECJM1xiFNilBS9wpbfUQ',
+    appId: '1:644959323009:android:c3ef77dcb432ba85f59e80',
+    messagingSenderId: '644959323009',
+    projectId: 'teambasket-3e077',
+    storageBucket: 'teambasket-3e077.firebasestorage.app',
   );
 }

@@ -43,7 +43,7 @@
    - 같은 화면의 **웹 SDK 구성 > 웹 클라이언트 ID**를 `GOOGLE_SERVER_CLIENT_ID`로 사용합니다.
    - Identity Platform으로 업그레이드할 필요는 **없습니다** (Custom Token은 기본 Firebase Auth로 동작).
 3. **Android 앱 등록과 SHA-1 등록**: 프로젝트 설정 > 내 앱 > Android 앱(`com.teambasket.app`) 추가 후 **디지털 지문 추가**
-   - 등록하면 Android 전용 `appId`(`1:680680923499:android:...`)가 발급됩니다. 현재 `lib/firebase_options.dart`의 `android.appId`는 웹 값을 복사한 **임시 값**이므로, 발급된 값으로 바꾸거나 `flutterfire configure`로 다시 생성하세요. 그대로 두면 Android에서 구글 로그인이 실패할 수 있습니다.
+   - 앱은 등록되어 있고 `lib/firebase_options.dart`와 `android/app/google-services.json`에 새 프로젝트 값이 들어 있습니다. 구글 로그인을 켜고 SHA-1을 추가한 뒤에는 `google-services.json`을 다시 받아 교체하세요 (`oauth_client`가 채워집니다).
    ```powershell
    keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android
    ```
