@@ -127,6 +127,7 @@ firestore.rules                # Firestore 보안 규칙 (#20) — users·teams�
 storage.rules                  # Storage 보안 규칙 (#20) — teams/<teamId>/image/만 허용
 firestore.indexes.json         # members.uid·joinRequests.uid 컬렉션 그룹 색인
 rules-test/                    # 보안 규칙 에뮬레이터 테스트 (npm test, JDK 21+)
+scripts/migrate-icf/           # 옛 ICF 프로젝트 icf-data → teams/{teamId} 1회 복사 스크립트 (#26, Admin SDK)
 docs/
 ├── team-data-design.md        # 팀 단위 데이터 구조 설계 (#15) — 데이터·팀 기능 이슈의 기준 문서
 └── social-login-setup.md      # 소셜 로그인 콘솔 설정 절차

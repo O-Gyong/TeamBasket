@@ -1,0 +1,4 @@
+node_modules/
+keys/*
+!keys/README.md
+*.serviceaccount.json

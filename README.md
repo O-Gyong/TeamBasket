@@ -79,6 +79,25 @@ flutter run -d chrome --dart-define=SKIP_AUTH=true
 - 운영진 역할은 스키마에만 있고, 지정하는 화면은 아직 없습니다 (결정 D1).
 - 팀 삭제는 Cloud Function `deleteTeam`이 팀 문서·하위 컬렉션·초대 코드·Storage `teams/<teamId>/` 파일을 지웁니다. 함수를 배포해야 동작합니다: `cd functions && npm run deploy`.
 
+## ICF 데이터 이전 (#26)
+
+옛 ICF 프로젝트(`icf-inchangfriend`)의 `icf-data`와 이미지를 새 프로젝트의 ICF 팀으로 **한 번 복사**합니다 (설계 문서 11장). 옛 프로젝트에는 쓰지 않고, 여러 번 실행해도 결과가 같습니다.
+
+```bash
+# 1) 새 앱에서 ICF 팀을 만들고 teamId를 확인합니다 (Firestore 콘솔 teams/{teamId}).
+# 2) 두 프로젝트 모두 권한이 있는 계정으로 ADC 로그인 (서비스 계정 키를 쓰려면 --source-key/--target-key)
+gcloud auth application-default login
+cd scripts/migrate-icf && npm install
+npm test                                   # 순수 변환 로직
+npm run e2e                                # 에뮬레이터 종단 테스트 (JDK 21+, rules-test의 firebase-tools 사용)
+node migrate.js --team <teamId> --dry-run  # 계획만 출력
+node migrate.js --team <teamId>            # 실제 복사
+```
+
+- 항목은 `teams/{teamId}/{roster|schedule|skills|rules|tactics|lineups}/{id}`로 들어가고 `sortOrder`·`createdBy`(팀장)·타임스탬프가 붙습니다. 이미 있는 문서는 `createdAt`을 보존하며, 팀 기본 시드(`k1`, `q1` 등)와 겹치면 옛 항목이 덮어씁니다. 새 앱에서 만든 항목은 지우지 않습니다.
+- 이미지는 새 버킷 `teams/{teamId}/image/`로 복사되고 `media.url`이 새 다운로드 URL로 바뀝니다. base64(`dataUrl`)만 있던 미디어도 파일로 올립니다. 옛 버킷에 없는 파일은 버리고 로그에 남깁니다.
+- 서비스 계정 키는 `scripts/migrate-icf/keys/`에 두면 git이 무시합니다.
+
 ## 보안 규칙 (#20)
 
 | 파일 | 내용 |

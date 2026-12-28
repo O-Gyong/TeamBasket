@@ -1,0 +1,17 @@
+{
+  "name": "teambasket-migrate-icf",
+  "private": true,
+  "description": "옛 ICF Firebase 프로젝트(icf-data)를 팀바스켓 teams/{teamId}로 한 번 복사하는 스크립트 (#26)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "migrate": "node migrate.js",
+    "e2e": "firebase emulators:exec --config ../../firebase.json --only firestore,storage --project demo-teambasket \"node e2e.emulator.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0"
+  }
+}

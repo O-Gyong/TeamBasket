@@ -310,7 +310,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 
 ## 11. 옛 프로젝트 `icf-data` → 새 프로젝트 `teams` 이전 (#26)
 
-프로젝트 간 복사입니다. 이전 스크립트는 Admin SDK(Node)로 작성하고 **여러 번 실행해도 결과가 같도록** 합니다. 옛 프로젝트는 읽기만 하고 절대 쓰지 않습니다.
+프로젝트 간 복사입니다. 스크립트는 `scripts/migrate-icf/migrate.js`(Admin SDK, Node)이며 **여러 번 실행해도 결과가 같습니다**. 옛 프로젝트는 읽기만 하고 절대 쓰지 않습니다. 순수 변환 로직은 `node --test`, 전체 흐름은 에뮬레이터 종단 테스트(`npm run e2e`)로 검증합니다.
 
 0. 자격 증명 두 개: 옛 프로젝트 `icf-inchangfriend`(읽기)와 새 프로젝트 `teambasket-3e077`(쓰기)의 서비스 계정 키 또는 `gcloud auth application-default login` 사용자 자격 증명. 키 파일은 저장소에 커밋하지 않습니다.
 1. 새 프로젝트에서 앱으로 ICF 팀을 먼저 만듭니다 (팀장 = 사용자 본인). 스크립트는 그 `teamId`를 인자로 받습니다.
@@ -318,7 +318,8 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
    - 항목 고유 필드 그대로 복사
    - `sortOrder = i`, `createdBy = updatedBy = <팀장 uid>`, `createdAt = updatedAt = 스크립트 실행 시각`(이미 문서가 있으면 `createdAt` 유지)
    - `media[]`는 `url`이 있는 항목만. 옛 버킷 `image/<file>`을 새 버킷 `teams/{teamId}/image/<file>`로 복사한 뒤 `url`을 새 다운로드 URL로 바꿔 `{ type, url, name }`으로 저장 (이미 복사된 파일은 건너뜀)
-   - `id`가 비어 있거나 같은 컬렉션 안에서 중복이면 자동 ID를 부여하고 로그에 남김
+   - `id`가 비어 있거나 같은 컬렉션 안에서 중복이면 컬렉션·순서·내용 해시로 만든 결정적 ID(`m_<sha1 20자>`)를 부여하고 로그에 남김 (재실행 시 같은 ID → 중복 문서 없음)
+   - 옛 파일이 버킷에 없는 `media` 항목은 버리고 로그에 남김
 3. 옛 데이터에만 있고 팀에 없는 항목은 추가, 팀에만 있는 항목은 **삭제하지 않습니다**. 팀 기본 시드(`DefaultTeamData`)로 생성된 항목과 겹치면 옛 항목이 덮어씁니다.
 4. 이전 뒤 옛 프로젝트는 그대로 둡니다(아카이브). 비용·보안을 위해 옛 프로젝트 규칙을 전부 거부로 바꾸는 것은 선택 사항입니다. Flutter 웹 배포는 새 프로젝트 Hosting(#25)으로 합니다.
 
