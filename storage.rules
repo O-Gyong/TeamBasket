@@ -1,6 +1,7 @@
 rules_version = '2';
 
 // 팀바스켓 Storage 보안 규칙 (#20). 설계: docs/team-data-design.md 8장, 10장.
+// 아래에 없는 경로(옛 ICF 프로젝트의 image/ 포함)는 모두 거부됩니다.
 // 팀 멤버 여부는 Firestore members 문서로 확인합니다 (배포 시 Storage→Firestore 접근 권한 허용 필요).
 service firebase.storage {
   match /b/{bucket}/o {
@@ -27,12 +28,6 @@ service firebase.storage {
       allow update: if false;
       // 삭제는 팀장·운영진 (팀 삭제 시 파일 정리는 deleteTeam Function이 합니다).
       allow delete: if isTeamStaff(teamId);
-    }
-
-    // 레거시(main 브랜치 웹): 로그인 없이 업로드합니다. #26 전환 전까지 현행 동작 유지, 전환 후 읽기 전용.
-    // 배포 전 콘솔의 현재 규칙과 대조하세요 (docs/team-data-design.md 10장).
-    match /image/{allPaths=**} {
-      allow read, write: if true;
     }
   }
 }

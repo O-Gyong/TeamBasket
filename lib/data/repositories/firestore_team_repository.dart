@@ -10,7 +10,7 @@ typedef DeleteTeamCall = Future<void> Function(String teamId);
 
 /// [TeamRepository]의 Firestore 구현 (`docs/team-data-design.md` 4.1~4.5, 7.1~7.8).
 ///
-/// 레거시 `icf-data` 컬렉션은 읽거나 쓰지 않습니다 (`AGENTS.md` 3.1).
+/// 옛 ICF 프로젝트의 `icf-data`는 새 프로젝트에 없습니다 (`AGENTS.md` 3.1).
 class FirestoreTeamRepository implements TeamRepository {
   FirestoreTeamRepository({
     FirebaseFirestore? firestore,

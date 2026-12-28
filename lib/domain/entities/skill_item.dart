@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:team_basket/domain/entities/team_data_key.dart';
 import 'package:team_basket/domain/entities/media_item.dart';
 
-/// Firestore `icf-data/skills` 도메인 엔티티.
+/// Firestore `teams/{teamId}/skills` 항목 도메인 엔티티.
 class SkillItem extends Equatable implements TeamDataItem {
   const SkillItem({
     required this.id,

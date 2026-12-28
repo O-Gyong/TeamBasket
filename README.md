@@ -1,16 +1,16 @@
 # 🏀 팀바스켓 TeamBasket (Flutter Web & Android)
 
 농구 팀 관리 & 전술보드 앱 **팀바스켓(TeamBasket)**의 Flutter 멀티플랫폼(Web + Android) 프로젝트입니다. ICF 팀 전용 웹 앱을 Flutter로 전환한 뒤, 누구나 팀을 만들어 쓰는 공개 앱으로 확장 중입니다.  
-기존 HTML/JS 웹 앱(`main` 브랜치)의 모든 기능을 웹과 안드로이드 단일 코드베이스로 제공합니다. 데이터는 레거시 `icf-data`를 동결한 채 새 `teams` 구조로 전환 중이며, 항목 스키마는 레거시와 동일하게 유지해 이전(#26)이 가능하도록 합니다 (`docs/team-data-design.md`).
+기존 HTML/JS 웹 앱(`main` 브랜치)의 모든 기능을 웹과 안드로이드 단일 코드베이스로 제공합니다. Firebase는 새 프로젝트 `teambasket-3e077`을 쓰고 데이터는 팀 단위 `teams` 구조입니다. 항목 스키마는 옛 ICF 데이터와 동일하게 유지해 옛 프로젝트에서 이전(#26)이 가능하도록 합니다 (`docs/team-data-design.md`).
 
 ## 워크트리 구조
 
-- `main` 브랜치: 기존 HTML/CSS/JS 웹 앱 (운영 배포 및 읽기 전용 레퍼런스, #26에서 Flutter 웹으로 대체 예정)
+- `main` 브랜치: 기존 HTML/CSS/JS 웹 앱 (옛 ICF 프로젝트용, 읽기 전용 레퍼런스)
 - `flutter` 브랜치: Flutter 프로젝트 루트 및 에이전트 하네스 (기능 브랜치 `feat/issue-<번호>-<이름>` → `flutter` PR)
 
 ## 하네스 구성
 
-- `AGENTS.md`: 프로젝트 핵심 규칙, Firebase 데이터 계약(레거시 `icf-data` 동결 · 신규 `teams`), 반응형/테마 기준
+- `AGENTS.md`: 프로젝트 핵심 규칙, Firebase 데이터 계약(`teambasket-3e077`, `teams` 구조), 반응형/테마 기준
 - `docs/team-data-design.md`: 팀 단위 데이터 구조 설계 (#15) — 팀 기능 이슈의 기준 문서
 - `.agents/skills/`: 기능 포팅(`icf-feature-port`), 전술보드(`icf-tactics-board`), QA(`icf-qa-verifier`), 이슈 워크플로우(`icf-issue-workflow`)
 - `.agents/hooks.json`: 원본 폴더 보호, 위험 명령 가드, 세션 컨텍스트 주입, 분석/검증 게이트
@@ -49,7 +49,7 @@ flutter run -d chrome --dart-define=SKIP_AUTH=true
 
 ## 팀 데이터 (`teams`)와 첫 진입 온보딩
 
-데이터는 Firestore `teams/{teamId}` 아래에 팀별로 저장됩니다 (설계: [docs/team-data-design.md](docs/team-data-design.md)). 레거시 `icf-data`는 읽거나 쓰지 않습니다.
+데이터는 Firestore `teams/{teamId}` 아래에 팀별로 저장됩니다 (설계: [docs/team-data-design.md](docs/team-data-design.md)). 옛 ICF 프로젝트의 `icf-data`는 새 프로젝트에 없으며 #26 스크립트로만 한 번 복사합니다.
 
 로그인하면 온보딩(#18)이 열 팀을 정합니다.
 
@@ -83,8 +83,8 @@ flutter run -d chrome --dart-define=SKIP_AUTH=true
 
 | 파일 | 내용 |
 |---|---|
-| `firestore.rules` | `users`·`teams`·`inviteCodes` 권한 (설계 문서 6·10장), 레거시 `icf-data`는 현행 유지 |
-| `storage.rules` | `teams/<teamId>/image/` 팀 멤버만 읽기·업로드(이미지, 5MB 미만, 덮어쓰기 불가), 삭제는 팀장·운영진. 레거시 `image/`는 현행 유지 |
+| `firestore.rules` | `users`·`teams`·`inviteCodes` 권한 (설계 문서 6·10장). 그 밖의 경로는 모두 거부 |
+| `storage.rules` | `teams/<teamId>/image/` 팀 멤버만 읽기·업로드(이미지, 5MB 미만, 덮어쓰기 불가), 삭제는 팀장·운영진. 그 밖의 경로는 모두 거부 |
 | `firestore.indexes.json` | `members.uid`, `joinRequests.uid` 컬렉션 그룹 색인 |
 | `rules-test/` | Firebase 에뮬레이터로 규칙을 검사하는 테스트 (앱이 쓰는 배치·트랜잭션 모양 그대로) |
 
@@ -97,7 +97,7 @@ npm install
 npm test
 ```
 
-배포 (운영 프로젝트 `icf-inchangfriend`에 바로 반영됩니다):
+배포 (`.firebaserc`의 `teambasket-3e077`에 바로 반영됩니다):
 
 ```bash
 cd rules-test
@@ -105,6 +105,6 @@ npx firebase login
 npx firebase deploy --config ../firebase.json --only firestore:rules,firestore:indexes,storage
 ```
 
-- **배포 전 확인**: 배포하면 콘솔의 현재 규칙이 통째로 바뀝니다. 콘솔의 현재 `icf-data`·`image/` 규칙이 이 파일의 레거시 블록(로그인 없이 읽기·쓰기)과 같은지 먼저 확인하세요. 레거시 웹이 계속 써야 합니다.
+- 배포하면 콘솔의 현재 규칙이 통째로 이 파일로 바뀝니다. 옛 ICF 프로젝트(`icf-inchangfriend`)에는 배포하지 마세요.
 - 처음 배포할 때 Storage 규칙이 Firestore를 읽도록 권한을 허용할지 묻습니다. 허용해야 팀 멤버 확인이 됩니다.
 - 색인 배포가 파일에 없는 기존 색인을 지울지 물으면, 무엇인지 확인한 뒤 답하세요.

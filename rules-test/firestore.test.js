@@ -324,9 +324,10 @@ describe('team data items (7.9)', () => {
   });
 });
 
-describe('legacy icf-data (frozen until #26)', () => {
-  it('the legacy web keeps reading and writing without sign-in', async () => {
-    await assertSucceeds(setDoc(doc(anon(), 'icf-data/roster'), { items: [] }));
-    await assertSucceeds(getDoc(doc(anon(), 'icf-data/roster')));
+describe('paths outside the schema', () => {
+  it('nobody can read or write the old icf-data collection', async () => {
+    await assertFails(setDoc(doc(anon(), 'icf-data/roster'), { items: [] }));
+    await assertFails(setDoc(doc(as('alice'), 'icf-data/roster'), { items: [] }));
+    await assertFails(getDoc(doc(as('alice'), 'icf-data/roster')));
   });
 });

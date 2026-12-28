@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:team_basket/domain/entities/team_data_key.dart';
 
-/// Firestore `icf-data/lineups` 도메인 엔티티.
+/// Firestore `teams/{teamId}/lineups` 항목 도메인 엔티티.
 class LineupQuarter extends Equatable implements TeamDataItem {
   const LineupQuarter({
     required this.id,

@@ -3,7 +3,7 @@
 이 문서는 팀바스켓 Flutter 저장소(`flutter` 브랜치 계열)에서 동작하는 모든 에이전트 및 서브에이전트가 항상 준수해야 하는 프로젝트 핵심 규칙입니다.
 
 - **앱 이름**: 팀바스켓 (TeamBasket). Android 패키지 `com.teambasket.app`, Dart 패키지 `team_basket`, 콜백 스킴 `teambasket://`.
-- **제품 방향**: ICF 팀 전용 웹 앱을 Flutter로 옮긴 뒤, **누구나 팀을 만들어 쓰는 공개 앱**으로 확장합니다. 기존 HTML/JS 웹은 비공개 테스트 직전에 Flutter 웹으로 대체됩니다 (#26).
+- **제품 방향**: ICF 팀 전용 웹 앱을 Flutter로 옮긴 뒤, **누구나 팀을 만들어 쓰는 공개 앱**으로 확장합니다. Firebase는 **새 프로젝트 `teambasket-3e077`**을 쓰고, 옛 ICF 프로젝트(`icf-inchangfriend`)는 기록용으로만 남깁니다. ICF 팀 데이터는 #26에서 새 프로젝트의 첫 팀으로 옮깁니다.
 
 ## 1. 브랜치 & 커밋 규칙 (절대 준수)
 
@@ -28,16 +28,16 @@
   - 화면 너비 `>= 900px` (Desktop/Web): 좌측 사이드바(6개 직접 탭) + 다단 그리드.
   - 화면 너비 `< 900px` (Mobile/Android): 하단 탭바(`NavigationBar`, 5개 탭: 홈 · 일정 · 전술 · 로스터 · 더보기) + 세로 스크롤 레이아웃 (`스킬`·`경기 규칙`은 `더보기` 허브 하위로 진입).
 
-## 3. Firebase 데이터 계약 (`icf-inchangfriend`)
+## 3. Firebase 데이터 계약 (`teambasket-3e077`)
 
-Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이터는 **레거시 `icf-data`**와 **신규 `teams`** 두 영역으로 나뉩니다. 상세 설계는 `docs/team-data-design.md`를 따릅니다.
+Firebase 프로젝트는 **`teambasket-3e077`** (표시 이름 `teambasket`) 하나뿐입니다. `.firebaserc`, `lib/firebase_options.dart`, `android/app/google-services.json`, Functions 주소는 모두 이 ID를 가리켜야 합니다. 옛 ICF 프로젝트 `icf-inchangfriend`는 기록용 아카이브이며 **앱·규칙·Functions·문서 어디에서도 참조하지 않습니다**. 상세 설계는 `docs/team-data-design.md`를 따릅니다.
 
-### 3.1 레거시 `icf-data` — 전환(#26) 전까지 동결 (절대 준수)
+### 3.1 옛 ICF 데이터(`icf-data`) — 새 프로젝트에는 없음 (절대 준수)
 
-- 기존 웹 앱(`main`)이 비공개 테스트 직전까지 `icf-data`를 계속 읽고 씁니다. **Flutter 신규 코드는 `icf-data`를 읽거나 쓰지 않으며, 스키마·보안 규칙·Storage `image/` 경로도 변경하지 않습니다.**
-- Flutter 앱의 `icf-data` 읽기·쓰기 코드는 #17에서 모두 제거되었습니다. `icf-data`를 다시 참조하는 코드를 추가하지 마세요 (이전은 #26의 Admin SDK 스크립트로만 합니다).
+- `icf-data` 컬렉션과 Storage `image/` 경로는 **옛 프로젝트에만** 있습니다. 새 프로젝트에는 만들지 않고, 보안 규칙에서도 열어 두지 않습니다. Flutter 코드가 `icf-data`를 읽거나 쓰는 일은 없습니다.
+- ICF 팀 데이터는 #26에서 Admin SDK 스크립트로 옛 프로젝트를 읽어 새 프로젝트의 `teams/{icfTeamId}`에 **한 번 복사**합니다 (설계 문서 11장). 그 외 경로로 옛 데이터를 끌어오지 마세요.
 - 아래 항목 스키마는 이전 스크립트(#26)와 `teams` 항목 필드의 기준이므로 계속 유효합니다.
-  - 컬렉션 `icf-data`, 문서 6개: `roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`, 구조 `{ "items": [ ... ] }`
+  - 옛 프로젝트 컬렉션 `icf-data`, 문서 6개: `roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`, 구조 `{ "items": [ ... ] }`
   - `roster`: `id`, `name`, `number`, `position`, `height`, `strengths`, `media` (`[{ type, url, name }]`)
   - `schedule`: `id`, `opponent`, `date` (`YYYY-MM-DD`), `time` (`HH:mm~HH:mm`), `location`, `participants` (쉼표 구분 문자열), `finished` (bool), `ourScore` (int?), `oppScore` (int?)
   - `skills`: `id`, `category`, `name`, `desc`, `checked` (bool), `links` (`List<String>`), `media`
@@ -54,14 +54,14 @@ Firebase Project ID는 `icf-inchangfriend`를 그대로 사용합니다. 데이�
   - `teams/{teamId}/joinRequests/{uid}`: `status` (`pending` | `rejected`), `teamName` 사본
   - `teams/{teamId}/{roster|schedule|skills|rules|tactics|lineups}/{itemId}`: **항목 1개 = 문서 1개**
   - `inviteCodes/{code}`: `teamId`, `teamName` (비멤버의 초대 코드 단건 조회용)
-- **항목 필드 호환**: 6개 데이터의 항목 고유 필드는 3.1의 레거시 스키마와 **완전히 동일**하게 유지하고, 공통 메타 `id`(문서 ID와 동일), `sortOrder`, `createdBy`, `createdAt`, `updatedBy`, `updatedAt`만 추가합니다. 기존 엔티티 `fromJson`/`toFirestoreJson`을 재사용합니다.
+- **항목 필드 호환**: 6개 데이터의 항목 고유 필드는 3.1의 옛 스키마와 **완전히 동일**하게 유지하고, 공통 메타 `id`(문서 ID와 동일), `sortOrder`, `createdBy`, `createdAt`, `updatedBy`, `updatedAt`만 추가합니다. 기존 엔티티 `fromJson`/`toFirestoreJson`을 재사용합니다.
 - **배열 문서 금지**: `{ items: [...] }` 배열을 통째로 `set()`하는 방식은 다른 멤버의 변경을 덮어쓰므로 `teams`에서는 사용하지 않습니다. 항목 단위 `set`/`update`/`delete`만 사용합니다.
 - **문서 ID**: 신규 항목은 Firestore 자동 ID를 쓰고 `id` 필드에 같은 값을 넣습니다. `r_<millis>` 같은 시각 기반 ID는 새로 만들지 않습니다.
 - **소속 팀·대기 요청 조회**: `users` 문서에 팀 목록을 비정규화하지 않고 `members` / `joinRequests` **컬렉션 그룹 쿼리**(`uid` 필드)로 조회합니다. 타인의 `users` 문서는 쓰지 않습니다.
 - **권한**: 역할별 허용 작업은 설계 문서 6장의 매트릭스를 따릅니다. 화면의 권한 판단은 `TeamPermissions`(도메인)와 `TeamSnapshot.canDelete`로 하고, 최종 판단은 보안 규칙(#20)이 합니다. 팀 삭제와 계정 삭제는 Cloud Functions(`deleteTeam`, `deleteAccount`)로만 수행합니다.
 - **Firestore 저장 전 정리**: base64(`dataUrl`), blob URL(`previewUrl`), raw bytes는 절대 Firestore에 저장하지 않고, Firebase Storage 업로드 후 `url`이 있는 미디어 항목만 `{ type, url, name }` 형태로 저장합니다.
-- **Storage 경로**: `teams/<teamId>/image/<timestamp>_<random>.<ext>` (팀 로고 포함). 레거시 `image/` 경로에는 새로 업로드하지 않습니다.
-- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 레거시 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
+- **Storage 경로**: `teams/<teamId>/image/<timestamp>_<random>.<ext>` (팀 로고 포함). 이 경로 밖(옛 `image/` 등)은 규칙이 모두 거부합니다.
+- **오프라인/캐시 우선 전략**: 앱 시작 시 로컬 캐시(`SharedPreferences`, 키 `tb_current_team`, `tb_<teamId>_<collection>`, `tb_<teamId>_team`)를 먼저 표시하고, Firestore `snapshots()` 실시간 스트림으로 동기화합니다. 옛 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다.
 
 ## 4. 디자인 & 테마 토큰 (원본 `styles.css` 1:1 매핑)
 
@@ -123,8 +123,8 @@ lib/
     └── more/                  # 모바일 하단 '더보기' 허브 (스킬·경기 규칙·설정)
 
 functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급, deleteTeam, deleteAccount
-firestore.rules                # Firestore 보안 규칙 (#20) — 레거시 icf-data 블록은 #26까지 현행 유지
-storage.rules                  # Storage 보안 규칙 (#20) — 레거시 image/ 블록은 #26까지 현행 유지
+firestore.rules                # Firestore 보안 규칙 (#20) — users·teams·inviteCodes만 허용
+storage.rules                  # Storage 보안 규칙 (#20) — teams/<teamId>/image/만 허용
 firestore.indexes.json         # members.uid·joinRequests.uid 컬렉션 그룹 색인
 rules-test/                    # 보안 규칙 에뮬레이터 테스트 (npm test, JDK 21+)
 docs/
@@ -141,6 +141,6 @@ docs/
 1. `flutter analyze` — 에러 및 경고 0건
 2. `flutter test` — 모든 단위/위젯 테스트 통과
 3. Web 빌드 호환성 확인 (`flutter build web` 또는 웹 타겟 컴파일 오류 없음)
-4. 레거시 웹(`main`) 대비 누락된 기능·데이터 필드 없음 확인 (#26 전환 완료 시 이 항목은 제거)
+4. 레거시 웹(`main`) 대비 누락된 기능·데이터 필드 없음 확인 (#26 이전 완료 시 이 항목은 제거)
 5. `teams` 관련 변경은 `docs/team-data-design.md`와 일치하는지 확인 (다르게 결정했다면 문서를 먼저 수정)
 6. Firestore 쓰기 모양(필드·배치·트랜잭션)이나 `firestore.rules`·`storage.rules`를 바꿨다면 `rules-test`에 경우를 추가하고 `cd rules-test && npm test` 통과 확인. 규칙 배포는 사용자 확인 후에만 합니다.

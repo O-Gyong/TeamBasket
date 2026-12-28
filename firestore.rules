@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// 팀바스켓 Firestore 보안 규칙 (#20).
+// 팀바스켓 Firestore 보안 규칙 (#20). Firebase 프로젝트: teambasket-3e077 (레거시 icf-data 없음).
 // 설계: docs/team-data-design.md 6장(권한 매트릭스), 7장(플로우), 10장(규칙).
 // 테스트: rules-test/ (Firebase 에뮬레이터, `npm --prefix rules-test test`).
 service cloud.firestore {
@@ -138,12 +138,6 @@ service cloud.firestore {
     }
     match /{path=**}/joinRequests/{requestId} {
       allow read: if signedIn() && resource.data.uid == me();
-    }
-
-    // 레거시(main 브랜치 웹): 로그인 없이 읽고 씁니다. #26 전환 전까지 현행 동작 유지, 전환 후 쓰기 차단.
-    // 배포 전 콘솔의 현재 규칙과 대조하세요 (docs/team-data-design.md 10장).
-    match /icf-data/{doc} {
-      allow read, write: if true;
     }
   }
 }

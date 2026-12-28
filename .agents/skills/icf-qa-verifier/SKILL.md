@@ -35,7 +35,7 @@ flutter test
 ## 3. 호환성 & 회귀 체크리스트
 
 - [ ] `c:\AI Project\ICF` (`main` 워크트리)의 `git status`가 완전히 clean 한가?
-- [ ] Firestore `icf-data/{roster,schedule,skills,rules,tactics,lineups}` 문서 구조 `{ items: [...] }`가 변경되지 않았는가?
+- [ ] Firestore 쓰기가 `teams/{teamId}/{roster,schedule,skills,rules,tactics,lineups}/{itemId}` 항목 단위이고 옛 `icf-data`를 참조하지 않는가?
 - [ ] 이미지 업로드 시 base64/로컬 경로가 Firestore로 흘러들어가지 않는가?
 - [ ] 데스크톱(>= 900px)과 모바일(< 900px) 레이아웃, 라이트/다크 모드를 모두 확인했는가?
 - [ ] 에러/로딩/빈 상태(empty state) UI가 누락되지 않았는가?

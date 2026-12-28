@@ -5,7 +5,7 @@
 
 ## 1. 배경과 범위
 
-팀바스켓은 불특정 다수가 팀을 만들어 쓰는 공개 앱이 됩니다. 현재 데이터는 Firestore `icf-data` 컬렉션의 문서 6개(`roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`)에 `{ items: [...] }` 형태로 들어 있는 **단일 팀 구조**입니다.
+팀바스켓은 불특정 다수가 팀을 만들어 쓰는 공개 앱이 됩니다. Firebase는 새 프로젝트 **`teambasket-3e077`** 하나만 씁니다. ICF 시절 데이터는 옛 프로젝트 `icf-inchangfriend`의 Firestore `icf-data` 컬렉션 문서 6개(`roster`, `schedule`, `skills`, `rules`, `tactics`, `lineups`)에 `{ items: [...] }` 형태로 들어 있는 **단일 팀 구조**이며, 옛 프로젝트는 기록용 아카이브로만 남깁니다 (2026-12-14 결정).
 
 이 문서는 다음을 정의합니다.
 
@@ -13,14 +13,14 @@
 - 문서 1MB 한도와 동시 편집을 고려한 저장 방식
 - 팀별 Storage 경로 규칙
 - 권한 모델과 핵심 플로우, 보안 규칙 초안
-- 레거시 `icf-data` → `teams` 이전 매핑
+- 옛 프로젝트 `icf-data` → 새 프로젝트 `teams` 이전 매핑
 
 이 문서가 다루지 않는 것: 화면 설계(#18, #19), 보안 규칙 최종본(#20), 이전 스크립트 구현(#26).
 
 ## 2. 설계 원칙
 
-1. **`icf-data`는 동결**: 기존 HTML/JS 웹(`main` 브랜치)이 #26 전환 전까지 계속 `icf-data`를 읽고 씁니다. Flutter 앱의 신규 코드는 `icf-data`를 읽거나 쓰지 않습니다. 스키마·규칙도 바꾸지 않습니다.
-2. **항목 스키마는 그대로**: 6개 데이터의 **항목(item) 필드**는 `icf-data`와 100% 동일하게 유지합니다. 기존 엔티티의 `fromJson` / `toFirestoreJson`을 그대로 재사용하고, 이전 스크립트는 항목을 복사만 하면 됩니다.
+1. **새 프로젝트에는 `teams`만**: `teambasket-3e077`에는 `icf-data` 컬렉션도 옛 `image/` 경로도 만들지 않으며, 규칙도 열어 두지 않습니다. 옛 프로젝트(`icf-inchangfriend`)는 손대지 않고, ICF 데이터는 #26 스크립트로 한 번 복사합니다.
+2. **항목 스키마는 그대로**: 6개 데이터의 **항목(item) 필드**는 옛 `icf-data`와 100% 동일하게 유지합니다. 기존 엔티티의 `fromJson` / `toFirestoreJson`을 그대로 재사용하고, 이전 스크립트는 항목을 복사만 하면 됩니다.
 3. **항목별 문서**: 6개 데이터는 `{ items: [...] }` 배열 문서 대신 **항목 1개 = 문서 1개**로 저장합니다 (근거는 5장).
 4. **멤버만 접근**: 팀 데이터는 그 팀의 멤버만 읽을 수 있습니다. 초대 코드 기반이며 공개 팀 검색은 없습니다.
 5. **클라이언트 우선, Functions 최소화**: 트랜잭션으로 안전하게 처리할 수 있는 것은 클라이언트에서 처리하고, 재귀 삭제·계정 삭제처럼 권한을 넘나드는 작업만 Cloud Functions로 둡니다.
@@ -39,16 +39,15 @@ teams/{teamId}                                # 팀 기본 정보
   tactics/{itemId}                            # │
   lineups/{itemId}                            # ┘
 inviteCodes/{code}                            # 초대 코드 → teamId 조회용 (비멤버도 단건 조회 가능)
-
-icf-data/{roster|schedule|skills|rules|tactics|lineups}   # 레거시, 동결 (#26 전환 후 읽기 전용 잠금)
 ```
 
 Storage:
 
 ```text
-teams/{teamId}/image/<timestamp>_<random>.<ext>   # 팀별 업로드 이미지
-image/<timestamp>_<random>.<ext>                 # 레거시(icf-data), 동결
+teams/{teamId}/image/<timestamp>_<random>.<ext>   # 팀별 업로드 이미지 (이 경로 밖은 모두 거부)
 ```
+
+옛 프로젝트 `icf-inchangfriend`의 `icf-data/{6개 문서}`와 Storage `image/`는 새 프로젝트에 존재하지 않습니다. 11장의 이전 스크립트가 읽기 전용으로만 참조합니다.
 
 ## 4. 컬렉션 상세
 
@@ -269,7 +268,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 - 팀 로고도 같은 폴더를 사용합니다.
 - 규칙(#20, `storage.rules`): 경로 팀의 멤버만 읽기·업로드, `contentType`은 `image/*`, 크기 **5MB 미만**(앱이 업로드 전 JPEG 압축하므로 충분), **덮어쓰기 불가**(새 파일만, 다른 사람 이미지 교체 방지), 삭제는 owner/manager.
 - 항목 삭제 시 참조하던 파일 정리는 첫 출시 범위 밖입니다. `deleteTeam`에서 폴더 전체 삭제로만 회수합니다.
-- 레거시 `image/` 경로는 동결합니다. 이전(#26) 시 `media.url`은 토큰이 포함된 다운로드 URL이므로 **URL을 그대로 복사**하면 팀 경로로 파일을 옮기지 않아도 표시됩니다. 파일 이동은 선택 사항으로 둡니다.
+- 옛 프로젝트의 `image/` 파일은 이전(#26) 시 새 프로젝트 버킷의 `teams/{icfTeamId}/image/`로 **복사**하고 `media.url`을 새 다운로드 URL로 바꿉니다 (D5). 옛 URL을 그대로 두면 옛 프로젝트를 지우는 순간 이미지가 깨지기 때문입니다.
 
 ## 9. 로컬 캐시 규칙 (#17)
 
@@ -279,7 +278,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 | `tb_<teamId>_<collection>` | 해당 팀·컬렉션 항목 JSON 배열 (`sortOrder` 순) |
 | `tb_<teamId>_team` | 팀 문서 사본(이름·팀장·초대 코드·로고·멤버 수)과 내 역할 (#19). 팀을 열 때 팀 문서·내 멤버 문서를 구독해 갱신 |
 
-- 레거시 키 `hoop_<key>`는 `icf-data` 전용으로 남기고 새 코드는 쓰지 않습니다. #26 이후 삭제합니다.
+- 옛 키 `hoop_<key>`는 새 코드에서 쓰지 않습니다. 남아 있는 값은 무시되며 #26 이후 정리 코드로 삭제합니다.
 - 팀 나가기·내보내기·삭제가 감지되면 해당 `tb_<teamId>_*` 키를 지웁니다.
 
 ## 10. 보안 규칙 (#20 확정)
@@ -294,7 +293,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 - 컬렉션 그룹 쿼리(소속 팀·내 가입 요청)는 경로 변수가 아닌 필드(`resource.data.uid == me()`)로 검증합니다. 클라이언트 쿼리는 반드시 `where('uid', '==', myUid)`를 붙이며, 필터 없는 쿼리는 거부됩니다. 색인은 `members.uid`, `joinRequests.uid`의 컬렉션 그룹 범위 단일 필드 색인입니다.
 - 초대 코드는 단건 `get`만 허용하고 목록 조회를 막습니다.
 - 팀 문서 삭제는 규칙으로 막고 `deleteTeam` Function(Admin SDK)만 합니다.
-- 레거시 `icf-data`, Storage `image/`는 로그인 없이 읽고 쓰는 현행 동작을 유지합니다 (#26 이후 쓰기 차단). **배포 전 콘솔의 현재 규칙과 대조**합니다.
+- 위 경로 밖은 모두 거부됩니다. 옛 `icf-data`·`image/`를 여는 블록은 두지 않습니다 (새 프로젝트에 그 데이터가 없고, 열어 두면 누구나 쓰는 구멍이 됩니다).
 
 **초안 대비 바뀐 점**
 - 비용 보호용 형식 검사 추가: 팀 이름은 1~60자 문자열(화면 검증 30자보다 넉넉하게), 초대 코드는 `^[A-Z0-9]{8}$`.
@@ -302,25 +301,26 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 - `createdBy`가 없는 항목(작성자 불명)도 규칙 오류 없이 평가되도록 `get('createdBy', null)`을 씁니다. 이런 항목은 팀장·운영진만 삭제합니다.
 - Storage는 `teams/{teamId}/image/{fileName}`만 허용하고(다른 하위 폴더 불가), **새 파일 업로드만** 허용합니다(`resource == null`, 덮어쓰기 불가).
 
-**테스트** (`rules-test/`, JDK 21 이상): `cd rules-test && npm test`가 에뮬레이터(`demo-teambasket`)를 띄워 앱의 실제 쓰기 모양(팀 생성 배치, 수락 트랜잭션, 거절·재요청, 재발급, 이름 변경, 내보내기·나가기, 위임, 항목 작성·수정·삭제, 이미지 업로드·삭제, 레거시 경로)으로 허용·거부를 확인합니다.
+**테스트** (`rules-test/`, JDK 21 이상): `cd rules-test && npm test`가 에뮬레이터(`demo-teambasket`)를 띄워 앱의 실제 쓰기 모양(팀 생성 배치, 수락 트랜잭션, 거절·재요청, 재발급, 이름 변경, 내보내기·나가기, 위임, 항목 작성·수정·삭제, 이미지 업로드·삭제, 스키마 밖 경로 거부)으로 허용·거부를 확인합니다.
 
 **아직 하지 않은 것 (#20 남은 항목)**
-- **App Check**: 강제(enforce)하면 App Check가 없는 레거시 웹(`main`)의 `icf-data`·`image/` 접근이 막히므로 #26 전환 뒤에 강제합니다. 앱 쪽 적용은 웹 reCAPTCHA 키와 Android Play Integrity(Firebase Android 앱 등록, #16)가 필요합니다.
+- **App Check**: 새 프로젝트에는 막힐 레거시 클라이언트가 없으므로 미룰 이유가 없습니다. 웹 reCAPTCHA 키와 Android Play Integrity(Firebase Android 앱 등록, #16)가 준비되면 적용·강제합니다.
 - **예산 알림**: Google Cloud 콘솔 > 결제 > 예산 및 알림에서 설정합니다 (코드 작업 없음).
 - 멤버가 팀 문서를 고치지 않고 자기 멤버 문서만 지우면 `memberCount`가 실제보다 1 많게 남습니다. 앱은 항상 한 트랜잭션으로 처리하므로 표시용 값의 오차로 허용합니다.
 
-## 11. 레거시 `icf-data` → `teams` 이전 매핑 (#26)
+## 11. 옛 프로젝트 `icf-data` → 새 프로젝트 `teams` 이전 (#26)
 
-이전 스크립트는 Admin SDK(Node)로 작성하고 **여러 번 실행해도 결과가 같도록** 합니다.
+프로젝트 간 복사입니다. 이전 스크립트는 Admin SDK(Node)로 작성하고 **여러 번 실행해도 결과가 같도록** 합니다. 옛 프로젝트는 읽기만 하고 절대 쓰지 않습니다.
 
-1. `teams/{icfTeamId}`를 미리 만들어 둡니다 (팀장 = 사용자 본인 uid). 스크립트는 `teamId`를 인자로 받습니다.
-2. `icf-data/{doc}.items[i]`마다 `teams/{teamId}/{doc}/{item.id}`에 `set(..., merge: false)`:
+0. 자격 증명 두 개: 옛 프로젝트 `icf-inchangfriend`(읽기)와 새 프로젝트 `teambasket-3e077`(쓰기)의 서비스 계정 키 또는 `gcloud auth application-default login` 사용자 자격 증명. 키 파일은 저장소에 커밋하지 않습니다.
+1. 새 프로젝트에서 앱으로 ICF 팀을 먼저 만듭니다 (팀장 = 사용자 본인). 스크립트는 그 `teamId`를 인자로 받습니다.
+2. 옛 `icf-data/{doc}.items[i]`마다 새 `teams/{teamId}/{doc}/{item.id}`에 `set(..., merge: false)`:
    - 항목 고유 필드 그대로 복사
    - `sortOrder = i`, `createdBy = updatedBy = <팀장 uid>`, `createdAt = updatedAt = 스크립트 실행 시각`(이미 문서가 있으면 `createdAt` 유지)
-   - `media[]`는 `url`이 있는 항목만, `{ type, url, name }`으로 정리
+   - `media[]`는 `url`이 있는 항목만. 옛 버킷 `image/<file>`을 새 버킷 `teams/{teamId}/image/<file>`로 복사한 뒤 `url`을 새 다운로드 URL로 바꿔 `{ type, url, name }`으로 저장 (이미 복사된 파일은 건너뜀)
    - `id`가 비어 있거나 같은 컬렉션 안에서 중복이면 자동 ID를 부여하고 로그에 남김
-3. 레거시에만 있고 팀에 없는 항목은 추가, 팀에만 있는 항목은 **삭제하지 않습니다** (비공개 테스트 중 새 앱에서 만든 데이터 보호). 최종 이전 직전에는 `--prune` 옵션으로 레거시 기준 동기화를 허용합니다.
-4. 이전 완료 후 `icf-data` 규칙을 읽기 전용으로 바꾸고, Flutter 웹을 기존 주소에 배포합니다.
+3. 옛 데이터에만 있고 팀에 없는 항목은 추가, 팀에만 있는 항목은 **삭제하지 않습니다**. 팀 기본 시드(`DefaultTeamData`)로 생성된 항목과 겹치면 옛 항목이 덮어씁니다.
+4. 이전 뒤 옛 프로젝트는 그대로 둡니다(아카이브). 비용·보안을 위해 옛 프로젝트 규칙을 전부 거부로 바꾸는 것은 선택 사항입니다. Flutter 웹 배포는 새 프로젝트 Hosting(#25)으로 합니다.
 
 ## 12. 결정 필요 사항 (확정 전까지는 추천안으로 진행)
 
@@ -330,7 +330,7 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>
 | D2 | 한 사용자가 여러 팀에 소속 가능한지 (#19) | **허용**. 스키마는 N:N이며 비용이 없음. 첫 출시는 `currentTeamId` 기준 단일 팀 UI, 팀 전환 화면은 후속 | `users.currentTeamId`, 컬렉션 그룹 쿼리 |
 | D3 | 계정과 로스터 선수 연결 (#19) | **필드만 예약**(`members.playerId`, `roster.memberUid`), 첫 출시 미구현 | nullable 필드 2개 |
 | D4 | 가입 요청 푸시 알림 (#19) | **첫 출시 제외**. 필요 시 `members.fcmTokens[]` 추가 + Functions 트리거 | 없음 (후속 추가) |
-| D5 | 레거시 미디어 파일을 팀 경로로 이동할지 (#26) | **이동하지 않음**, URL 복사 | 없음 |
+| D5 | 옛 프로젝트의 미디어 파일 처리 (#26) | **새 버킷으로 복사**, `media.url` 갱신 (옛 프로젝트 삭제에 대비) | 없음 |
 
 ## 13. 후속 이슈 연결
 

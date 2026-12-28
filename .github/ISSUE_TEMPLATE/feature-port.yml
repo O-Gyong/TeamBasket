@@ -21,7 +21,7 @@ body:
       label: 완료 조건 (Definition of Done)
       value: |
         - [ ] Web + Android 반응형 UI 구현 (라이트/다크 모드 지원)
-        - [ ] Firebase(icf-inchangfriend) 기존 스키마 호환 확인
+        - [ ] `teams` 항목 스키마(설계 문서 4.6)와 호환 확인
         - [ ] `flutter analyze` 및 `flutter test` 통과
     validations:
       required: true

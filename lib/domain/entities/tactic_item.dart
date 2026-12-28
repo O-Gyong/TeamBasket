@@ -156,7 +156,7 @@ class TacticRoute extends Equatable {
   List<Object?> get props => [points, color, tool];
 }
 
-/// Firestore `icf-data/tactics` 도메인 엔티티.
+/// Firestore `teams/{teamId}/tactics` 항목 도메인 엔티티.
 class TacticItem extends Equatable implements TeamDataItem {
   const TacticItem({
     required this.id,

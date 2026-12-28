@@ -23,7 +23,7 @@ description: >-
 
 - [ ] **Clean Architecture 경계**: `features/<name>/`가 `data/` 또는 `cloud_firestore`/`firebase_storage`를 직접 import하지 않고 `domain/`(Repository·UseCase·Entity)만 의존하는가?
 - [ ] **MVI 패턴 준수**: 불변 `State`(`Equatable`), `sealed class Intent`, `sealed class Effect`, `MviBloc`, 선언형 `Page`로 단방향 데이터 흐름을 구성했는가?
-- [ ] **데이터 호환성**: Firestore `icf-data/<key>` 문서의 `{ items: [...] }` 스키마 및 기존 필드명과 100% 호환되는가?
+- [ ] **데이터 호환성**: `teams/{teamId}/<key>/{itemId}` 항목 필드가 옛 ICF 항목 스키마(`AGENTS.md` 3.1)와 100% 호환되는가? (`icf-data` 배열 문서는 쓰지 않음)
 - [ ] **null / 구버전 데이터 방어**: 기존 Firestore에 저장된 문서에서 선택 필드(`links`, `media`, `participants`, `ourScore` 등)가 비어 있거나 누락되어도 크래시 없이 처리되는가?
 - [ ] **Web + Android 호환**: `dart:io`의 `File`을 직접 참조하지 않고 `Uint8List` 기반으로 구현했는가?
 - [ ] **반응형 레이아웃**: 데스크톱(너비 >= 900px)과 모바일(너비 < 900px) 모두 오버플로(`RenderFlex overflow`) 없이 표시되는가?

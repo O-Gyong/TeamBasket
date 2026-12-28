@@ -72,9 +72,9 @@ Map<String, dynamic> normalizeRemoteItem(
   return out;
 }
 
-/// 실제 Firebase Firestore(`icf-inchangfriend`, 컬렉션 `teams`) 구현체.
+/// 실제 Firebase Firestore(`teambasket-3e077`, 컬렉션 `teams`) 구현체.
 ///
-/// 레거시 `icf-data` 컬렉션은 읽거나 쓰지 않습니다 (`AGENTS.md` 3.1).
+/// 옛 ICF 프로젝트의 `icf-data`는 새 프로젝트에 없습니다 (`AGENTS.md` 3.1).
 class FirestoreTeamDataSource implements TeamRemoteDataSource {
   FirestoreTeamDataSource({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;

@@ -1,4 +1,4 @@
-// storage.rules 테스트: 팀 이미지 업로드·읽기·삭제와 레거시 경로 유지.
+// storage.rules 테스트: 팀 이미지 업로드·읽기·삭제, 팀 경로 밖 거부.
 // 근거: docs/team-data-design.md 8장.
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -64,10 +64,11 @@ describe('team images', () => {
   });
 });
 
-describe('legacy image/ (frozen until #26)', () => {
-  it('the legacy web keeps uploading without sign-in', async () => {
-    const legacy = ref(env.unauthenticatedContext().storage(), 'image/1_1.jpg');
-    await assertSucceeds(uploadBytes(legacy, small, jpeg));
-    await assertSucceeds(getBytes(legacy));
+describe('paths outside teams/', () => {
+  it('the old image/ root is closed to everyone', async () => {
+    const anon = ref(env.unauthenticatedContext().storage(), 'image/1_1.jpg');
+    await assertFails(uploadBytes(anon, small, jpeg));
+    await assertFails(uploadBytes(ref(storageAs('alice'), 'image/1_1.jpg'), small, jpeg));
+    await assertFails(getBytes(ref(storageAs('alice'), 'image/1_1.jpg')));
   });
 });

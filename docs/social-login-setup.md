@@ -32,7 +32,7 @@
 
 | 용도 | 주소 |
 |---|---|
-| Android 중계 (redirect URI) | `https://asia-northeast3-icf-inchangfriend.cloudfunctions.net/oauthRedirect` |
+| Android 중계 (redirect URI) | `https://asia-northeast3-teambasket-3e077.cloudfunctions.net/oauthRedirect` |
 | 웹 로컬 개발 (redirect URI) | `http://localhost:5000/auth.html` (`--web-port 5000`으로 실행) |
 | 웹 운영 (redirect URI) | `https://<Flutter 웹 배포 주소>/auth.html` (배포 후 추가) |
 
@@ -93,7 +93,7 @@ firebase deploy --only functions
   # PROJECT_NUMBER: Firebase 프로젝트 설정 > 프로젝트 번호
   gcloud iam service-accounts add-iam-policy-binding PROJECT_NUMBER-compute@developer.gserviceaccount.com `
     --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" `
-    --role="roles/iam.serviceAccountTokenCreator" --project icf-inchangfriend
+    --role="roles/iam.serviceAccountTokenCreator" --project teambasket-3e077
   ```
   Google Cloud 콘솔의 IAM 화면에서 같은 역할을 부여해도 됩니다. *IAM Service Account Credentials API*가 꺼져 있으면 함께 사용 설정합니다.
 

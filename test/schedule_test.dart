@@ -352,11 +352,15 @@ void main() {
 
       final repo = TeamDataRepositoryImpl();
       addTearDown(repo.dispose);
-      await replaceItems(repo, TeamDataKey.schedule, const [
+      // 페이지가 실제 시각으로 지난 경기를 자동 종료하므로, 항상 미래인 날짜를 씁니다.
+      final future = DateTime.now().add(const Duration(days: 30));
+      final futureDate =
+          '${future.year}-${future.month.toString().padLeft(2, '0')}-${future.day.toString().padLeft(2, '0')}';
+      await replaceItems(repo, TeamDataKey.schedule, [
         ScheduleGame(
           id: 'm1',
           opponent: '매우 긴 상대 농구팀 이름 테스트',
-          date: '2026-12-20',
+          date: futureDate,
           time: '19:00~21:00',
           location: '인창체육관 (경기도 구리시 인창동 아주 긴 도로명 주소 123-45)',
           participants: '홍길동, 김철수, 이영희, 박지성',

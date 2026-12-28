@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:team_basket/domain/entities/team_data_key.dart';
 
-/// Firestore `icf-data/schedule` 도메인 엔티티.
+/// Firestore `teams/{teamId}/schedule` 항목 도메인 엔티티.
 class ScheduleGame extends Equatable implements TeamDataItem {
   const ScheduleGame({
     required this.id,
