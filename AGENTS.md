@@ -73,7 +73,7 @@ Firebase 프로젝트는 **`teambasket-3e077`** (표시 이름 `teambasket`) 하
   - Light Surface: BG `#F5F6F8`, Card `#FFFFFF`, Border `#ECEEF2`, Text `#16191F` / `#5C636E`
   - Dark Surface: 원본 `styles.css`의 `[data-theme="dark"]` 변수를 참고해 일치시킵니다.
 - **에셋 위치**:
-  - 팀 로고(기본): `assets/images/icf-logo.png` (팀별 로고는 `teams.logoUrl`이 있으면 우선)
+  - 앱 로고(팀 로고 기본값 겸용): 라이트 `assets/images/logo-light.png`, 다크 `assets/images/logo-dark.png`. 화면에서는 `AppLogo` 위젯으로 표시하고, 벡터 원본은 `docs/brand/`에 둡니다 (팀별 로고는 `teams.logoUrl`이 있으면 우선)
   - 코트 구역 명칭 안내: `assets/images/court-zones.png`
 
 ## 5. 아키텍처 & 폴더 구조 (실용적 Clean Architecture + MVI)

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="0" fill="#FF6B00"/>
+<mask id="halo" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/><circle cx="302" cy="66" r="47" fill="#000"/></mask>
+<g transform="translate(17.08 36.88) scale(1.32)">
+<path fill="#FFFFFF" d="M61 71H200V109H150V261H112V109H61Z"/>
+<path mask="url(#halo)" fill="#16191F" fill-rule="evenodd" d="M214 71H246A47 47 0 0 1 264.7 161.1A51 51 0 0 1 250 261H164V123H202V144H244A17.5 17.5 0 0 0 244 109H214ZM202 182V223H248A20.5 20.5 0 0 0 248 182Z"/>
+<circle cx="302" cy="66" r="38" fill="#16191F"/><path fill="none" stroke="#FF6B00" stroke-width="5" d="M264 66H340M302 28V104M274.6 39.4Q297.4 66 274.6 92.6M329.4 39.4Q306.6 66 329.4 92.6"/>
+</g>
+</svg>

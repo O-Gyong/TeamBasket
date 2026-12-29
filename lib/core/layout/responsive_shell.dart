@@ -1,5 +1,6 @@
 import 'package:team_basket/core/layout/nav_tab.dart';
 import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/app_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 데스크톱 사이드바 ↔ 모바일 하단 탭바 전환 기준 너비 (`AGENTS.md` 규칙).
@@ -173,27 +174,14 @@ class _DesktopSidebar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: Image.asset(
-                    'assets/images/icf-logo.png',
-                    width: 32,
-                    height: 32,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.sports_basketball_rounded,
-                      size: 30,
-                      color: c.primary,
-                    ),
-                  ),
-                ),
+                const AppLogo(size: 32, borderRadius: 6),
                 const SizedBox(width: 12),
                 ShaderMask(
                   shaderCallback: (bounds) =>
                       LinearGradient(colors: [c.textPrimary, c.primary])
                           .createShader(bounds),
                   child: const Text(
-                    'ICF',
+                    '팀바스켓',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -384,20 +372,7 @@ class _MainHeader extends StatelessWidget {
                     ),
                   )
                 else
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Image.asset(
-                      'assets/images/icf-logo.png',
-                      width: 26,
-                      height: 26,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.sports_basketball_rounded,
-                        size: 24,
-                        color: c.primary,
-                      ),
-                    ),
-                  ),
+                  const AppLogo(size: 26, borderRadius: 6),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

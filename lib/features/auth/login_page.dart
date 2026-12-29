@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/app_logo.dart';
 import 'package:team_basket/domain/domain.dart';
 import 'package:team_basket/features/auth/auth_bloc.dart';
 import 'package:team_basket/features/auth/auth_intent.dart';
@@ -31,20 +32,7 @@ class LoginPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.asset(
-                            'assets/images/icf-logo.png',
-                            width: 88,
-                            height: 88,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => Icon(
-                              Icons.sports_basketball_rounded,
-                              size: 80,
-                              color: c.primary,
-                            ),
-                          ),
-                        ),
+                        child: const AppLogo(size: 88, borderRadius: 20),
                       ),
                       const SizedBox(height: 20),
                       Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:team_basket/core/theme/app_colors.dart';
+import 'package:team_basket/core/widgets/app_logo.dart';
 import 'package:team_basket/domain/domain.dart';
 import 'package:team_basket/features/onboarding/onboarding_bloc.dart';
 import 'package:team_basket/features/onboarding/onboarding_intent.dart';
@@ -66,16 +67,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.asset(
-              'assets/images/icf-logo.png',
-              width: 28,
-              height: 28,
-              errorBuilder: (_, _, _) =>
-                  Icon(Icons.sports_basketball_rounded, color: c.primary),
-            ),
-          ),
+          const AppLogo(size: 28, borderRadius: 8),
           const SizedBox(width: 8),
           Text(
             '팀바스켓',
