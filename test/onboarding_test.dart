@@ -233,6 +233,18 @@ void main() {
       },
     );
 
+    test('an empty result cached by the last run is confirmed by the server, '
+        'but not while offline', () async {
+      final online = FirestoreTeamRepository(firestore: _RestartedFirestore());
+      expect(await online.watchMyMemberships(_me.uid).toList(), [isEmpty]);
+      expect(await online.watchMyJoinRequests(_me.uid).toList(), [isEmpty]);
+
+      final offline = FirestoreTeamRepository(
+        firestore: _RestartedFirestore(online: false),
+      );
+      expect(await offline.watchMyMemberships(_me.uid).toList(), isEmpty);
+    });
+
     test('collection group streams return only my documents', () async {
       await _addMember(db, teamId: 't1', uid: _me.uid, role: 'owner');
       await _addMember(db, teamId: 't2', uid: 'someone-else');
@@ -871,6 +883,69 @@ class _SlowCreateTeamRepository extends LiveTeamRepository {
     await gate;
     return super.createTeam(owner: owner, name: name);
   }
+}
+
+/// 앱을 다시 켰을 때의 Firestore: 지난 실행의 빈 결과를 캐시에서 먼저 주고,
+/// 서버 확인은 메타데이터만 바뀐 이벤트로 보냅니다 (실제 SDK 동작).
+class _RestartedFirestore extends Fake implements FirebaseFirestore {
+  _RestartedFirestore({this.online = true});
+
+  final bool online;
+
+  @override
+  Query<Map<String, dynamic>> collectionGroup(String path) =>
+      _RestartedQuery(online);
+}
+
+// ignore: subtype_of_sealed_class
+class _RestartedQuery extends Fake implements Query<Map<String, dynamic>> {
+  _RestartedQuery(this.online);
+
+  final bool online;
+
+  @override
+  Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) => this;
+
+  @override
+  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
+    bool includeMetadataChanges = false,
+    ListenSource source = ListenSource.defaultSource,
+  }) => Stream.fromIterable([
+    _EmptySnapshot(isFromCache: true),
+    if (online && includeMetadataChanges) _EmptySnapshot(isFromCache: false),
+  ]);
+}
+
+class _EmptySnapshot extends Fake
+    implements QuerySnapshot<Map<String, dynamic>> {
+  _EmptySnapshot({required bool isFromCache})
+    : metadata = _Metadata(isFromCache);
+
+  @override
+  final SnapshotMetadata metadata;
+
+  @override
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> get docs => const [];
+}
+
+class _Metadata extends Fake implements SnapshotMetadata {
+  _Metadata(this.isFromCache);
+
+  @override
+  final bool isFromCache;
 }
 
 /// 네트워크에 연결할 수 없는 상황을 흉내 내는 Repository.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:team_basket/data/config/auth_config.dart';
 import 'package:team_basket/domain/domain.dart';
 
@@ -152,11 +153,14 @@ class FirestoreTeamRepository implements TeamRepository {
     T Function(Map<String, dynamic> data) parse,
     String failure,
   ) {
+    // 결과가 전과 같으면 서버 확인은 메타데이터(`isFromCache`)만 바뀐 이벤트로 옵니다.
+    // 이것까지 받아야 다시 켠 앱이 "가입 요청 없음" 같은 빈 결과를 확정할 수 있습니다.
     return query
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         // 처음 보는 쿼리의 빈 오프라인 캐시 결과는 "소속 팀 없음"으로 오인하지 않도록 건너뜁니다.
         .where((s) => !(s.metadata.isFromCache && s.docs.isEmpty))
         .map((s) => s.docs.map((d) => parse(d.data())).toList(growable: false))
+        .distinct(listEquals)
         .transform(
           StreamTransformer.fromHandlers(
             handleError: (error, stackTrace, sink) =>
