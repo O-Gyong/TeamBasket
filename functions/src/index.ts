@@ -7,6 +7,7 @@
  *   `teambasket://oauth?...` 로 넘겨 앱(flutter_web_auth_2)으로 복귀시킵니다.
  * - deleteTeam (callable): 팀장이 요청하면 팀 문서·하위 컬렉션·초대 코드·Storage 파일을 지웁니다
  *   (`docs/team-data-design.md` 7.6). 클라이언트 재귀 삭제 대신 서버에서 처리합니다.
+ * - checkTeamName (callable): 팀을 만들기 전에 같은 이름의 팀이 있는지 여부만 알려 줍니다 (7.2).
  */
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -28,6 +29,7 @@ import {
   type SocialProfile,
 } from "./social.js";
 import {
+  checkTeamNameFor,
   deleteTeamFor,
   parseDeleteTeamRequest,
   TeamRequestError,
@@ -137,6 +139,31 @@ function adminTeamStore(): TeamStore {
     },
   };
 }
+
+export const checkTeamName = onCall(async (request) => {
+  try {
+    return await checkTeamNameFor(
+      async (name) => {
+        // 문서 내용은 필요 없으므로 필드 없이 1건만 조회합니다.
+        const found = await getFirestore()
+          .collection("teams")
+          .where("name", "==", name)
+          .select()
+          .limit(1)
+          .get();
+        return !found.empty;
+      },
+      request.auth?.uid,
+      request.data,
+    );
+  } catch (e) {
+    if (e instanceof TeamRequestError) {
+      throw new HttpsError(e.code, e.message);
+    }
+    logger.error("checkTeamName failed", e);
+    throw new HttpsError("internal", "팀 이름 확인 중 서버 오류가 발생했습니다.");
+  }
+});
 
 export const deleteTeam = onCall({ timeoutSeconds: 300 }, async (request) => {
   try {

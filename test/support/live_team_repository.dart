@@ -124,6 +124,9 @@ class LiveTeamRepository implements TeamRepository {
   );
 
   @override
+  Future<bool> isTeamNameTaken(String name) => inner.isTeamNameTaken(name);
+
+  @override
   Future<void> deleteTeam(String teamId) =>
       _thenRefresh(inner.deleteTeam(teamId));
 }

@@ -21,6 +21,7 @@ class OnboardingBloc
     required TeamRepository teamRepository,
     required TeamDataRepository teamDataRepository,
     this.loadTimeout = const Duration(seconds: 10),
+    this.nameCheckTimeout = const Duration(seconds: 5),
   }) : _teams = teamRepository,
        _teamData = teamDataRepository,
        super(_initialState(teamDataRepository)) {
@@ -33,6 +34,11 @@ class OnboardingBloc
     on<OnboardingBackToChoice>(_onBackToChoice, transformer: _sequential);
     on<OnboardingTeamNameSubmitted>(
       _onTeamNameSubmitted,
+      transformer: _sequential,
+    );
+    on<OnboardingTeamNameEdited>(_onTeamNameEdited, transformer: _sequential);
+    on<OnboardingDuplicateNameConfirmed>(
+      _onDuplicateNameConfirmed,
       transformer: _sequential,
     );
     on<OnboardingInviteCodeSubmitted>(
@@ -65,6 +71,9 @@ class OnboardingBloc
   /// 소속 팀·가입 요청을 이 시간 안에 못 받으면 실패 화면을 보여 줍니다 (오프라인 등).
   /// 늦게라도 결과가 오면 그때 다음 단계로 넘어갑니다.
   final Duration loadTimeout;
+
+  /// 같은 이름의 팀 확인을 기다리는 최대 시간. 넘기면 안내 없이 팀을 만듭니다.
+  final Duration nameCheckTimeout;
   final TeamRepository _teams;
   final TeamDataRepository _teamData;
 
@@ -86,6 +95,12 @@ class OnboardingBloc
   String? _openedTeamId;
 
   Timer? _loadTimer;
+
+  /// 로그아웃 등으로 닫히기 시작했는지.
+  ///
+  /// [isClosed]는 구독 정리가 끝난 뒤에, `emit.isDone`은 처리 중인 이벤트가 끝난 뒤에야
+  /// `true`가 되므로, 처리 중인 이벤트는 [close] 시작과 동시에 켜지는 이 값으로 확인합니다.
+  bool _isClosing = false;
 
   /// 마지막 팀 캐시가 있으면 확인 전이라도 바로 앱 본문을 보여 줍니다 (오프라인 우선).
   static OnboardingState _initialState(TeamDataRepository teamData) {
@@ -217,7 +232,13 @@ class OnboardingBloc
     OnboardingCreateSelected event,
     Emitter<OnboardingState> emit,
   ) {
-    emit(state.copyWith(step: OnboardingStep.createTeam, clearFormError: true));
+    emit(
+      state.copyWith(
+        step: OnboardingStep.createTeam,
+        clearFormError: true,
+        clearDuplicateTeamName: true,
+      ),
+    );
   }
 
   void _onJoinSelected(
@@ -228,6 +249,7 @@ class OnboardingBloc
       state.copyWith(
         step: OnboardingStep.joinTeam,
         clearFormError: true,
+        clearDuplicateTeamName: true,
         clearInvitePreview: true,
       ),
     );
@@ -242,6 +264,7 @@ class OnboardingBloc
       state.copyWith(
         step: OnboardingStep.choose,
         clearFormError: true,
+        clearDuplicateTeamName: true,
         clearInvitePreview: true,
       ),
     );
@@ -257,14 +280,71 @@ class OnboardingBloc
       emit(state.copyWith(formError: error));
       return;
     }
+    emit(
+      state.copyWith(
+        isSubmitting: true,
+        clearFormError: true,
+        clearDuplicateTeamName: true,
+      ),
+    );
+    final taken = await _isTeamNameTaken(event.name);
+    // 확인하는 동안 로그아웃했거나(Bloc 닫힘) 다른 팀이 열렸으면(가입 수락 등)
+    // 팀을 만들지 않습니다.
+    if (_isClosing || state.step != OnboardingStep.createTeam) return;
+    if (taken) {
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          duplicateTeamName: event.name.trim(),
+        ),
+      );
+      return;
+    }
+    await _createTeam(event.name, emit);
+  }
+
+  /// 안내용 확인이므로 실패하거나 늦으면 팀 만들기를 막지 않습니다.
+  Future<bool> _isTeamNameTaken(String name) async {
+    try {
+      return await _teams.isTeamNameTaken(name).timeout(nameCheckTimeout);
+    } on Exception catch (e) {
+      debugPrint('팀 이름 중복 확인 실패: $e');
+      return false;
+    }
+  }
+
+  void _onTeamNameEdited(
+    OnboardingTeamNameEdited event,
+    Emitter<OnboardingState> emit,
+  ) {
+    if (state.duplicateTeamName == null && state.formError == null) return;
+    emit(state.copyWith(clearDuplicateTeamName: true, clearFormError: true));
+  }
+
+  Future<void> _onDuplicateNameConfirmed(
+    OnboardingDuplicateNameConfirmed event,
+    Emitter<OnboardingState> emit,
+  ) async {
+    final name = state.duplicateTeamName;
+    if (name == null ||
+        state.isSubmitting ||
+        state.step != OnboardingStep.createTeam) {
+      return;
+    }
     emit(state.copyWith(isSubmitting: true, clearFormError: true));
+    await _createTeam(name, emit);
+  }
+
+  Future<void> _createTeam(String name, Emitter<OnboardingState> emit) async {
     final Team team;
     try {
-      team = await _teams.createTeam(owner: user, name: event.name);
+      team = await _teams.createTeam(owner: user, name: name);
     } on TeamException catch (e) {
       emit(state.copyWith(isSubmitting: false, formError: e.message));
       return;
     }
+    // 만드는 동안 로그아웃했으면 이전 사용자로 팀을 열지 않습니다.
+    if (_isClosing) return;
     _createdTeamId = team.id;
     await _enterTeam(team.id, emit, seedDefaults: true);
     emitEffect(OnboardingShowMessageEffect("'${team.name}' 팀을 만들었습니다."));
@@ -502,6 +582,7 @@ class OnboardingBloc
         isSubmitting: false,
         clearFormError: true,
         clearInvitePreview: true,
+        clearDuplicateTeamName: true,
       ),
     );
     final profile = state.profile;
@@ -526,6 +607,7 @@ class OnboardingBloc
 
   @override
   Future<void> close() async {
+    _isClosing = true;
     await _cancelSubscriptions();
     return super.close();
   }

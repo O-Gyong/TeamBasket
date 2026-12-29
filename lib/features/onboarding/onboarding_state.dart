@@ -39,6 +39,7 @@ class OnboardingState extends Equatable {
     this.termsChecked = false,
     this.isSubmitting = false,
     this.invitePreview,
+    this.duplicateTeamName,
     this.formError,
     this.failureMessage,
   });
@@ -57,6 +58,9 @@ class OnboardingState extends Equatable {
 
   /// 초대 코드 확인 결과 (가입 요청 전 팀 이름 확인용).
   final InviteCodeInfo? invitePreview;
+
+  /// 같은 이름의 팀이 이미 있어 확인을 기다리는 팀 이름. 없으면 `null`.
+  final String? duplicateTeamName;
 
   /// 입력 폼 아래에 보여 줄 오류.
   final String? formError;
@@ -78,6 +82,8 @@ class OnboardingState extends Equatable {
     bool? isSubmitting,
     InviteCodeInfo? invitePreview,
     bool clearInvitePreview = false,
+    String? duplicateTeamName,
+    bool clearDuplicateTeamName = false,
     String? formError,
     bool clearFormError = false,
     String? failureMessage,
@@ -93,6 +99,9 @@ class OnboardingState extends Equatable {
       invitePreview: clearInvitePreview
           ? null
           : (invitePreview ?? this.invitePreview),
+      duplicateTeamName: clearDuplicateTeamName
+          ? null
+          : (duplicateTeamName ?? this.duplicateTeamName),
       formError: clearFormError ? null : (formError ?? this.formError),
       failureMessage: failureMessage ?? this.failureMessage,
     );
@@ -108,6 +117,7 @@ class OnboardingState extends Equatable {
     termsChecked,
     isSubmitting,
     invitePreview,
+    duplicateTeamName,
     formError,
     failureMessage,
   ];

@@ -34,6 +34,35 @@ export function parseDeleteTeamRequest(data: unknown): string {
   return teamId;
 }
 
+/** 앱의 팀 이름 최대 길이 (`TeamNames.maxLength`). */
+const TEAM_NAME_MAX_LENGTH = 30;
+
+/** callable 요청 본문에서 팀 이름을 꺼내 앞뒤 공백을 지우고 검증합니다. */
+export function parseTeamNameRequest(data: unknown): string {
+  const raw = (data as { name?: unknown } | null | undefined)?.name;
+  const name = typeof raw === "string" ? raw.trim() : "";
+  if (!name || [...name].length > TEAM_NAME_MAX_LENGTH) {
+    throw new TeamRequestError("invalid-argument", "올바른 팀 이름이 필요합니다.");
+  }
+  return name;
+}
+
+/**
+ * 같은 이름의 팀이 있는지 확인합니다 (7.2, 안내용).
+ *
+ * 다른 팀의 정보가 새지 않도록 존재 여부만 돌려줍니다.
+ */
+export async function checkTeamNameFor(
+  existsByName: (name: string) => Promise<boolean>,
+  callerUid: string | undefined,
+  data: unknown,
+): Promise<{ taken: boolean }> {
+  if (!callerUid) {
+    throw new TeamRequestError("unauthenticated", "로그인이 필요합니다.");
+  }
+  return { taken: await existsByName(parseTeamNameRequest(data)) };
+}
+
 /** 팀 삭제에 필요한 저장소 작업. */
 export interface TeamStore {
   /** `teams/{teamId}` 문서. 없으면 `null`. */

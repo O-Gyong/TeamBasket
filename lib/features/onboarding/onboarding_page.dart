@@ -489,6 +489,7 @@ class _CreateTeamViewState extends State<_CreateTeamView> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final bloc = context.read<OnboardingBloc>();
     return Column(
       key: const Key('onboarding-create'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,6 +507,7 @@ class _CreateTeamViewState extends State<_CreateTeamView> {
           autofocus: true,
           maxLength: TeamNames.maxLength,
           textInputAction: TextInputAction.done,
+          onChanged: (_) => bloc.dispatch(const OnboardingTeamNameEdited()),
           onSubmitted: (_) => _submit(),
           decoration: const InputDecoration(
             labelText: '팀 이름',
@@ -514,13 +516,84 @@ class _CreateTeamViewState extends State<_CreateTeamView> {
         ),
         _FormError(state.formError),
         const SizedBox(height: 16),
-        _PrimaryButton(
-          key: const Key('btn-create-team'),
-          label: '팀 만들기',
-          loading: state.isSubmitting,
-          onPressed: _submit,
-        ),
+        if (state.duplicateTeamName == null)
+          _PrimaryButton(
+            key: const Key('btn-create-team'),
+            label: '팀 만들기',
+            loading: state.isSubmitting,
+            onPressed: _submit,
+          )
+        else ...[
+          const _DuplicateNameNotice(),
+          const SizedBox(height: 16),
+          _PrimaryButton(
+            key: const Key('btn-duplicate-join'),
+            label: '초대 코드 입력',
+            onPressed: state.isSubmitting
+                ? null
+                : () => bloc.dispatch(const OnboardingJoinSelected()),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const Key('btn-duplicate-create'),
+            onPressed: state.isSubmitting
+                ? null
+                : () => bloc.dispatch(const OnboardingDuplicateNameConfirmed()),
+            child: state.isSubmitting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                : const Text('그래도 만들기'),
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// 같은 이름의 팀이 이미 있다는 안내 (이름 중복은 허용).
+class _DuplicateNameNotice extends StatelessWidget {
+  const _DuplicateNameNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.icfColors;
+    return Container(
+      key: const Key('duplicate-name-notice'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.primaryLight,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, color: c.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '같은 이름의 팀이 이미 있어요',
+                  style: TextStyle(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '이미 있는 팀에 들어가려면 팀장에게 초대 코드를 받아 주세요.',
+                  style: TextStyle(color: c.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { deleteTeamFor, parseDeleteTeamRequest, TeamRequestError, type TeamStore } from "./team.js";
+import {
+  checkTeamNameFor,
+  deleteTeamFor,
+  parseDeleteTeamRequest,
+  TeamRequestError,
+  type TeamStore,
+} from "./team.js";
 
 /** 호출을 기록하는 가짜 저장소. */
 function fakeStore(
@@ -44,6 +50,28 @@ describe("parseDeleteTeamRequest", () => {
   it("rejects missing, empty, and path-like ids", () => {
     for (const data of [null, {}, { teamId: "" }, { teamId: 3 }, { teamId: "a/b" }, { teamId: ".." }]) {
       assert.throws(() => parseDeleteTeamRequest(data), assertTeamError("invalid-argument"));
+    }
+  });
+});
+
+describe("checkTeamNameFor", () => {
+  const names = ["ICF", "가".repeat(30)];
+  const exists = async (name: string) => names.includes(name);
+
+  it("returns only whether the trimmed name exists", async () => {
+    assert.deepEqual(await checkTeamNameFor(exists, "me", { name: " ICF " }), { taken: true });
+    assert.deepEqual(await checkTeamNameFor(exists, "me", { name: "한강" }), { taken: false });
+    assert.deepEqual(await checkTeamNameFor(exists, "me", { name: "가".repeat(30) }), { taken: true });
+  });
+
+  it("rejects signed-out callers and invalid names without a lookup", async () => {
+    const never = async () => assert.fail("must not query");
+    await assert.rejects(
+      checkTeamNameFor(never, undefined, { name: "ICF" }),
+      assertTeamError("unauthenticated"),
+    );
+    for (const data of [null, {}, { name: "  " }, { name: 3 }, { name: "가".repeat(31) }]) {
+      await assert.rejects(checkTeamNameFor(never, "me", data), assertTeamError("invalid-argument"));
     }
   });
 });

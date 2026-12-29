@@ -20,6 +20,10 @@ abstract interface class TeamRepository {
   /// 내가 보낸 가입 요청들 (컬렉션 그룹 쿼리).
   Stream<List<JoinRequest>> watchMyJoinRequests(String uid);
 
+  /// 같은 이름의 팀이 이미 있는지 확인합니다 (Cloud Function `checkTeamName`).
+  /// 이름 중복은 허용하므로 안내용으로만 씁니다.
+  Future<bool> isTeamNameTaken(String name);
+
   /// 팀을 만들고 나를 팀장으로 등록합니다. 초대 코드도 함께 발급합니다.
   Future<Team> createTeam({required AuthUser owner, required String name});
 

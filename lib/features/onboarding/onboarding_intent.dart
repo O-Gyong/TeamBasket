@@ -49,6 +49,16 @@ final class OnboardingTeamNameSubmitted extends OnboardingIntent {
   final String name;
 }
 
+/// 팀 이름 입력값 변경 (같은 이름 안내 초기화).
+final class OnboardingTeamNameEdited extends OnboardingIntent {
+  const OnboardingTeamNameEdited();
+}
+
+/// 같은 이름의 팀이 있다는 안내를 보고도 그대로 만들기.
+final class OnboardingDuplicateNameConfirmed extends OnboardingIntent {
+  const OnboardingDuplicateNameConfirmed();
+}
+
 /// 초대 코드 입력 후 확인.
 final class OnboardingInviteCodeSubmitted extends OnboardingIntent {
   const OnboardingInviteCodeSubmitted(this.code);

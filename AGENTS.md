@@ -122,7 +122,7 @@ lib/
     ├── team/                  # 멤버 목록, 가입 요청 관리, 초대 코드, 위임·내보내기·팀 삭제 (#19)
     └── more/                  # 모바일 하단 '더보기' 허브 (스킬·경기 규칙·설정)
 
-functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급, deleteTeam, deleteAccount
+functions/                     # Cloud Functions (TypeScript): 카카오·네이버 Custom Token 발급, checkTeamName, deleteTeam, deleteAccount
 firestore.rules                # Firestore 보안 규칙 (#20) — users·teams·inviteCodes만 허용
 storage.rules                  # Storage 보안 규칙 (#20) — teams/<teamId>/image/만 허용
 firestore.indexes.json         # members.uid·joinRequests.uid 컬렉션 그룹 색인

@@ -8,6 +8,9 @@ import 'package:team_basket/domain/domain.dart';
 /// 팀 삭제 Cloud Function 호출 (테스트에서 바꿔 끼우기 위한 형태).
 typedef DeleteTeamCall = Future<void> Function(String teamId);
 
+/// 팀 이름 중복 확인 Cloud Function 호출. 같은 이름의 팀이 있으면 `true`.
+typedef CheckTeamNameCall = Future<bool> Function(String name);
+
 /// [TeamRepository]의 Firestore 구현 (`docs/team-data-design.md` 4.1~4.5, 7.1~7.8).
 ///
 /// 옛 ICF 프로젝트의 `icf-data`는 새 프로젝트에 없습니다 (`AGENTS.md` 3.1).
@@ -16,12 +19,17 @@ class FirestoreTeamRepository implements TeamRepository {
     FirebaseFirestore? firestore,
     String Function()? inviteCodeGenerator,
     DeleteTeamCall? deleteTeamCall,
+    CheckTeamNameCall? checkTeamNameCall,
   }) : _firestore = firestore ?? FirebaseFirestore.instance,
        _generateInviteCode = inviteCodeGenerator ?? InviteCodes.generate,
-       _deleteTeamCall = deleteTeamCall ?? _callDeleteTeamFunction;
+       _deleteTeamCall = deleteTeamCall ?? _callDeleteTeamFunction,
+       _checkTeamNameCall = checkTeamNameCall ?? _callCheckTeamNameFunction;
 
   /// 팀 삭제 Cloud Function 이름 (`functions/src/index.ts`).
   static const String deleteTeamFunction = 'deleteTeam';
+
+  /// 팀 이름 중복 확인 Cloud Function 이름.
+  static const String checkTeamNameFunction = 'checkTeamName';
 
   static const String usersCollection = 'users';
   static const String teamsCollection = 'teams';
@@ -35,11 +43,20 @@ class FirestoreTeamRepository implements TeamRepository {
   final FirebaseFirestore _firestore;
   final String Function() _generateInviteCode;
   final DeleteTeamCall _deleteTeamCall;
+  final CheckTeamNameCall _checkTeamNameCall;
 
   static Future<void> _callDeleteTeamFunction(String teamId) async {
     await FirebaseFunctions.instanceFor(
       region: AuthConfig.defaultFunctionsRegion,
     ).httpsCallable(deleteTeamFunction).call<Object?>({'teamId': teamId});
+  }
+
+  static Future<bool> _callCheckTeamNameFunction(String name) async {
+    final result = await FirebaseFunctions.instanceFor(
+      region: AuthConfig.defaultFunctionsRegion,
+    ).httpsCallable(checkTeamNameFunction).call<Object?>({'name': name});
+    final data = result.data;
+    return data is Map && data['taken'] == true;
   }
 
   DocumentReference<Map<String, dynamic>> _user(String uid) =>
@@ -460,6 +477,10 @@ class FirestoreTeamRepository implements TeamRepository {
       });
     });
   }
+
+  @override
+  Future<bool> isTeamNameTaken(String name) =>
+      _guard('팀 이름을 확인하지 못했습니다', () => _checkTeamNameCall(name.trim()));
 
   @override
   Future<void> deleteTeam(String teamId) async {

@@ -258,13 +258,16 @@ void main() {
     late FakeFirebaseFirestore db;
     late LiveTeamRepository teams;
     late TeamDataRepositoryImpl teamData;
+    late Future<bool> Function(String name) checkName;
 
     setUp(() {
       db = FakeFirebaseFirestore();
+      checkName = (_) async => false;
       teams = LiveTeamRepository(
         FirestoreTeamRepository(
           firestore: db,
           inviteCodeGenerator: _codes(['NEWT2345']),
+          checkTeamNameCall: (name) => checkName(name),
         ),
       );
       teamData = TeamDataRepositoryImpl();
@@ -274,7 +277,139 @@ void main() {
       user: _me,
       teamRepository: teams,
       teamDataRepository: teamData,
+      nameCheckTimeout: const Duration(milliseconds: 50),
     )..dispatch(const OnboardingStarted());
+
+    Future<int> teamCount() async =>
+        (await db.collection('teams').get()).docs.length;
+
+    test('a taken team name asks first, then creates on confirm', () async {
+      await _acceptedUser(db);
+      final checked = <String>[];
+      checkName = (name) async {
+        checked.add(name);
+        return name == 'ICF';
+      };
+      final bloc = build();
+      addTearDown(bloc.close);
+      await _until(() => bloc.state.step == OnboardingStep.choose);
+
+      bloc
+        ..dispatch(const OnboardingCreateSelected())
+        ..dispatch(const OnboardingTeamNameSubmitted(' ICF '));
+      await _until(() => bloc.state.duplicateTeamName != null);
+      expect(checked, ['ICF']);
+      expect(bloc.state.duplicateTeamName, 'ICF');
+      expect(bloc.state.isSubmitting, isFalse);
+      expect(await teamCount(), 0);
+
+      // 이름을 고치면 안내가 사라지고, 확인 없이는 만들지 않습니다.
+      bloc.dispatch(const OnboardingTeamNameEdited());
+      await _until(() => bloc.state.duplicateTeamName == null);
+      bloc.dispatch(const OnboardingDuplicateNameConfirmed());
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(await teamCount(), 0);
+
+      bloc.dispatch(const OnboardingTeamNameSubmitted('ICF'));
+      await _until(() => bloc.state.duplicateTeamName != null);
+      bloc.dispatch(const OnboardingDuplicateNameConfirmed());
+      await _until(() => bloc.state.step == OnboardingStep.ready);
+      expect(await teamCount(), 1);
+      expect(bloc.state.duplicateTeamName, isNull);
+    });
+
+    for (final (label, check) in <(String, Future<bool> Function(String))>[
+      ('fails', (_) => Future.error(Exception('down'))),
+      ('hangs', (_) => Completer<bool>().future),
+    ]) {
+      test('team creation continues when the name check $label', () async {
+        await _acceptedUser(db);
+        checkName = check;
+        final bloc = build();
+        addTearDown(bloc.close);
+        await _until(() => bloc.state.step == OnboardingStep.choose);
+
+        bloc
+          ..dispatch(const OnboardingCreateSelected())
+          ..dispatch(const OnboardingTeamNameSubmitted('ICF'));
+        await _until(() => bloc.state.step == OnboardingStep.ready);
+        expect(await teamCount(), 1);
+      });
+    }
+
+    test('signing out during the name check creates nothing', () async {
+      await _acceptedUser(db);
+      final answer = Completer<bool>();
+      checkName = (_) => answer.future;
+      final bloc = OnboardingBloc(
+        user: _me,
+        teamRepository: teams,
+        teamDataRepository: teamData,
+      )..dispatch(const OnboardingStarted());
+      await _until(() => bloc.state.step == OnboardingStep.choose);
+      bloc
+        ..dispatch(const OnboardingCreateSelected())
+        ..dispatch(const OnboardingTeamNameSubmitted('ICF'));
+      await _until(() => bloc.state.isSubmitting);
+
+      final closed = bloc.close();
+      answer.complete(false);
+      await closed;
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(await teamCount(), 0);
+      expect(teamData.currentTeamId, isNull);
+    });
+
+    test('signing out while the team is created does not open it', () async {
+      await _acceptedUser(db);
+      final gate = Completer<void>();
+      final bloc = OnboardingBloc(
+        user: _me,
+        teamRepository: _SlowCreateTeamRepository(teams.inner, gate.future),
+        teamDataRepository: teamData,
+      )..dispatch(const OnboardingStarted());
+      await _until(() => bloc.state.step == OnboardingStep.choose);
+      bloc
+        ..dispatch(const OnboardingCreateSelected())
+        ..dispatch(const OnboardingTeamNameSubmitted('한강'));
+      await _until(() => bloc.state.isSubmitting);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final closed = bloc.close();
+      gate.complete();
+      await closed;
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(await teamCount(), 1);
+      expect(teamData.currentTeamId, isNull);
+    });
+
+    test(
+      'joining another team during the name check creates nothing',
+      () async {
+        await _acceptedUser(db);
+        final answer = Completer<bool>();
+        checkName = (_) => answer.future;
+        final bloc = OnboardingBloc(
+          user: _me,
+          teamRepository: teams,
+          teamDataRepository: teamData,
+        )..dispatch(const OnboardingStarted());
+        addTearDown(bloc.close);
+        await _until(() => bloc.state.step == OnboardingStep.choose);
+        bloc
+          ..dispatch(const OnboardingCreateSelected())
+          ..dispatch(const OnboardingTeamNameSubmitted('ICF'));
+        await _until(() => bloc.state.isSubmitting);
+
+        await _addMember(db, teamId: 't9', uid: _me.uid);
+        await teams.refresh();
+        await _until(() => bloc.state.step == OnboardingStep.ready);
+        answer.complete(false);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(bloc.state.readyTeamId, 't9');
+        expect(await teamCount(), 0);
+      },
+    );
 
     test('new user: terms → choose → create team opens and seeds it', () async {
       final bloc = build();
@@ -584,6 +719,7 @@ void main() {
             FirestoreTeamRepository(
               firestore: db,
               inviteCodeGenerator: _codes(['APPT2345']),
+              checkTeamNameCall: (name) async => name == 'ICF',
             ),
           ),
           today: DateTime(2026, 12, 15),
@@ -621,6 +757,37 @@ void main() {
       expect(find.text("'한강 농구회' 팀을 만들었습니다."), findsOneWidget);
       final teams = await db.collection('teams').get();
       expect(teams.docs.single.data()['name'], '한강 농구회');
+    });
+
+    testWidgets('a taken team name offers the invite code or creating anyway', (
+      tester,
+    ) async {
+      final db = FakeFirebaseFirestore();
+      await _acceptedUser(db);
+      await pumpApp(tester, db, signedIn: _me);
+
+      Future<void> submitTakenName() async {
+        await tester.tap(find.byKey(const Key('btn-choose-create')));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('input-team-name')), 'ICF');
+        await tester.tap(find.byKey(const Key('btn-create-team')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('duplicate-name-notice')), findsOneWidget);
+      }
+
+      await submitTakenName();
+      await tester.tap(find.byKey(const Key('btn-duplicate-join')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('onboarding-join')), findsOneWidget);
+      expect((await db.collection('teams').get()).docs, isEmpty);
+
+      await tester.tap(find.byKey(const Key('btn-onboarding-back')));
+      await tester.pumpAndSettle();
+      await submitTakenName();
+      await tester.tap(find.byKey(const Key('btn-duplicate-create')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('mobile-bottom-nav')), findsOneWidget);
+      expect((await db.collection('teams').get()).docs, hasLength(1));
     });
 
     testWidgets('join by invite code shows the waiting screen and can cancel', (
@@ -688,6 +855,22 @@ void main() {
       expect(find.byKey(const Key('login-page')), findsOneWidget);
     });
   });
+}
+
+/// 팀 만들기 응답을 [gate]까지 늦추는 Repository (만드는 중 로그아웃 검증용).
+class _SlowCreateTeamRepository extends LiveTeamRepository {
+  _SlowCreateTeamRepository(super.inner, this.gate);
+
+  final Future<void> gate;
+
+  @override
+  Future<Team> createTeam({
+    required AuthUser owner,
+    required String name,
+  }) async {
+    await gate;
+    return super.createTeam(owner: owner, name: name);
+  }
 }
 
 /// 네트워크에 연결할 수 없는 상황을 흉내 내는 Repository.
@@ -765,6 +948,9 @@ class _OfflineTeamRepository implements TeamRepository {
     required String fromUid,
     required String toUid,
   }) => Future.error(_error);
+
+  @override
+  Future<bool> isTeamNameTaken(String name) => Future.error(_error);
 
   @override
   Future<void> deleteTeam(String teamId) => Future.error(_error);
