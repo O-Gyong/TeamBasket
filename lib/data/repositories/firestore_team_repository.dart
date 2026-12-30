@@ -181,6 +181,7 @@ class FirestoreTeamRepository implements TeamRepository {
       final batch = _firestore.batch()
         ..set(teamRef, <String, dynamic>{
           'name': teamName,
+          'nameKey': TeamNames.keyOf(teamName),
           'ownerUid': owner.uid,
           'inviteCode': code,
           'logoUrl': null,
@@ -419,6 +420,7 @@ class FirestoreTeamRepository implements TeamRepository {
         }
         tx.update(teamRef, <String, dynamic>{
           'name': teamName,
+          'nameKey': TeamNames.keyOf(teamName),
           'updatedAt': FieldValue.serverTimestamp(),
         });
         final code = _stringOf(data['inviteCode']);

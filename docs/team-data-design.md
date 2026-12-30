@@ -76,7 +76,8 @@ teams/{teamId}/image/<timestamp>_<random>.<ext>   # 팀별 업로드 이미지 (
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `name` | string | 팀 이름 (1~30자) |
+| `name` | string | 팀 이름 (1~30자). 입력한 그대로 저장·표시 |
+| `nameKey` | string | 같은 이름인지 비교하는 값: `name`에서 공백을 모두 빼고 소문자로 바꾼 것 (예: `I C F` → `icf`). `name`을 쓸 때 항상 함께 씀 |
 | `ownerUid` | string | 팀장 uid. `members/{ownerUid}.role == owner`와 항상 일치 |
 | `inviteCode` | string | 현재 유효한 초대 코드. `inviteCodes/{code}`와 1:1 |
 | `logoUrl` | string? | 팀 로고 (Storage 팀 경로) |
@@ -214,8 +215,9 @@ Repository 인터페이스(#17 구현): `saveRoster(List)`처럼 리스트 전�
 4. 기본 데이터(`DefaultTeamData`의 skills·rules·lineups)는 팀 생성 배치가 **커밋된 뒤 별도 배치**로 클라이언트가 항목별 문서로 시드합니다. 같은 배치에 넣으면 규칙의 `isMember`가 `exists()`(배치 이전 상태)를 보므로 거부됩니다. 시드 항목은 `DefaultTeamData`의 고정 `id`(`k1`, `u1`, `q1` 등)를 문서 ID로 그대로 사용해 재시드가 멱등하도록 합니다 (자동 ID 규칙의 유일한 예외).
 
 **같은 이름 안내**: 팀 이름 중복은 **허용**합니다 (팀은 이름이 아니라 초대 코드로 찾습니다). 다만 만들기 전에 Cloud Function `checkTeamName`(callable, 로그인 필요)으로 같은 이름의 팀이 있는지 확인해, 있으면 "초대 코드 입력 / 그래도 만들기"를 한 번 묻습니다.
-- 클라이언트는 규칙상 다른 팀 문서를 읽을 수 없으므로 서버가 확인하고, 응답은 존재 여부(`taken`)뿐입니다. 앞뒤 공백만 지우고 정확히 같은 이름만 찾습니다 (대소문자·중간 공백은 구분).
-- 안내용이므로 확인이 실패하거나 5초 안에 끝나지 않으면 안내 없이 팀을 만듭니다. 팀 이름 변경(7.8)에서는 확인하지 않습니다.
+- 클라이언트는 규칙상 다른 팀 문서를 읽을 수 없으므로 서버가 확인하고, 응답은 존재 여부(`taken`)뿐입니다. 이름이 아니라 `nameKey`로 비교하므로 대소문자와 공백은 구분하지 않습니다 (`ICF` = `icf` = `I C F`). 변환 규칙은 앱(`TeamNames.keyOf`)과 함수(`teamNameKey`)가 같아야 합니다.
+- 안내용이므로 확인이 실패하거나 5초 안에 끝나지 않으면 안내 없이 팀을 만듭니다. 같은 이유로 규칙은 `nameKey` 값을 검사하지 않습니다.
+- 팀 이름 변경(7.8)에서도 같은 방식으로 확인하고, 있으면 "그래도 바꾸기"를 묻습니다. 대소문자·공백만 바꿀 때는 내 팀이 잡히므로 확인하지 않습니다.
 
 ### 7.3 초대 코드로 참여 (#18)
 1. 코드 입력 → `inviteCodes/{code}` 단건 `get`. 없으면 "잘못된 코드".
@@ -249,7 +251,7 @@ Repository 인터페이스(#17 구현): `saveRoster(List)`처럼 리스트 전�
 3. 작성한 항목은 삭제하지 않고 `createdBy`를 유지합니다 (팀 데이터는 팀의 것). 개인정보처리방침에 이를 명시합니다.
 
 ### 7.8 팀 이름·로고 수정 (#19)
-owner/manager가 배치 쓰기로 `teams/{teamId}.name`(또는 `logoUrl`)과 `inviteCodes/{inviteCode}.teamName`을 함께 갱신합니다. 대기 중인 `joinRequests.teamName`은 갱신하지 않습니다 (대기 화면은 요청 시점 이름을 표시해도 무방).
+owner/manager가 배치 쓰기로 `teams/{teamId}.name`·`nameKey`(또는 `logoUrl`)와 `inviteCodes/{inviteCode}.teamName`을 함께 갱신합니다. 대기 중인 `joinRequests.teamName`은 갱신하지 않습니다 (대기 화면은 요청 시점 이름을 표시해도 무방).
 
 ### 7.9 팀 관리 화면과 콘텐츠 삭제 (#19 구현)
 - 진입: 모바일 '더보기'의 팀 카드, 데스크톱 사이드바 하단의 팀 버튼 → 팀 관리 화면(`features/team/`).

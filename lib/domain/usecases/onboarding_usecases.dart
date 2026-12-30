@@ -43,6 +43,14 @@ abstract final class TeamNames {
     }
     return null;
   }
+
+  /// 같은 이름인지 비교할 때 쓰는 값 (`teams.nameKey`): 공백을 모두 빼고 소문자로 바꿉니다.
+  ///
+  /// `functions/src/team.ts`의 `teamNameKey`와 규칙이 같아야 합니다.
+  static String keyOf(String input) =>
+      input.replaceAll(_whitespace, '').toLowerCase();
+
+  static final RegExp _whitespace = RegExp(r'\s+');
 }
 
 /// 소속 팀 중 열 팀을 고릅니다: 마지막 사용 팀이 있으면 그 팀, 없으면 가장 먼저 가입한 팀.

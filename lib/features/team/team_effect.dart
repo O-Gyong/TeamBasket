@@ -29,6 +29,13 @@ final class TeamShowRenameDialogEffect extends TeamEffect {
   final String currentName;
 }
 
+/// [name]과 같은 이름의 팀이 있다고 알리고, 그래도 바꿀지 묻습니다.
+final class TeamConfirmDuplicateRenameEffect extends TeamEffect {
+  const TeamConfirmDuplicateRenameEffect(this.name);
+
+  final String name;
+}
+
 /// [text]를 클립보드에 복사합니다.
 final class TeamCopyToClipboardEffect extends TeamEffect {
   const TeamCopyToClipboardEffect(this.text);

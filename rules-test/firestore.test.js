@@ -40,6 +40,7 @@ function createTeamBatch(db, uid, { teamId = 'new1', code = 'NEWC2345', owner = 
   return writeBatch(db)
     .set(doc(db, `teams/${teamId}`), {
       name: '새 팀',
+      nameKey: '새팀',
       ownerUid: owner,
       inviteCode: code,
       logoUrl: null,
@@ -220,7 +221,7 @@ describe('team management (7.5 – 7.8)', () => {
   it('staff rename the team and its invite code copy; members cannot', async () => {
     const rename = (db) =>
       writeBatch(db)
-        .update(doc(db, team), { name: '한강 농구회', updatedAt: serverTimestamp() })
+        .update(doc(db, team), { name: '한강 농구회', nameKey: '한강농구회', updatedAt: serverTimestamp() })
         .update(doc(db, `inviteCodes/${CODE}`), { teamName: '한강 농구회' })
         .commit();
     await assertFails(rename(as('alice')));

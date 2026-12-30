@@ -287,6 +287,7 @@ void main() {
     test('renaming the team also renames the invite code copy', () async {
       await repo.renameTeam(teamId: 't1', name: '  새 이름 ');
       expect((await db.doc('teams/t1').get()).data()!['name'], '새 이름');
+      expect((await db.doc('teams/t1').get()).data()!['nameKey'], '새이름');
       expect(
         (await db.doc('inviteCodes/OLDC2345').get()).data()!['teamName'],
         '새 이름',
@@ -484,14 +485,22 @@ void main() {
     late FakeFirebaseFirestore db;
     late FirestoreTeamRepository teams;
     late List<String> deleteCalls;
+    late List<String> checkedNames;
+    late Future<bool> Function(String name) checkName;
 
     setUp(() async {
       db = FakeFirebaseFirestore();
       deleteCalls = [];
+      checkedNames = [];
+      checkName = (_) async => false;
       teams = FirestoreTeamRepository(
         firestore: db,
         inviteCodeGenerator: () => 'NEWC2345',
         deleteTeamCall: (teamId) async => deleteCalls.add(teamId),
+        checkTeamNameCall: (name) {
+          checkedNames.add(name);
+          return checkName(name);
+        },
       );
       await _seedTeam(db, memberCount: 2);
       await _addMember(db, 'u2', 'member');
@@ -596,6 +605,46 @@ void main() {
       bloc.dispatch(const TeamRenameSubmitted('한강 농구회'));
       await _until(() => data.currentSnapshot.team?.name == '한강 농구회');
       await _until(() => bloc.state.team?.name == '한강 농구회');
+    });
+
+    test('renaming to a taken name asks first', () async {
+      checkName = (_) async => true;
+      final (bloc, effects, data) = await start(_owner.uid);
+
+      bloc.dispatch(const TeamRenameSubmitted(' icf '));
+      await _until(() => effects.isNotEmpty);
+      expect(
+        effects.single,
+        isA<TeamConfirmDuplicateRenameEffect>().having(
+          (e) => e.name,
+          'name',
+          'icf',
+        ),
+      );
+      expect((await db.doc('teams/t1').get()).data()!['name'], '강변');
+      await _until(() => !bloc.state.isBusy);
+
+      bloc.dispatch(const TeamDuplicateRenameConfirmed('icf'));
+      await _until(() => data.currentSnapshot.team?.name == 'icf');
+    });
+
+    test('renaming goes on when the name check fails', () async {
+      checkName = (_) => Future.error(Exception('offline'));
+      final (bloc, _, data) = await start(_owner.uid);
+
+      bloc.dispatch(const TeamRenameSubmitted('한강'));
+      await _until(() => data.currentSnapshot.team?.name == '한강');
+      expect(checkedNames, ['한강']);
+    });
+
+    test('changing only case or spacing does not match my own team', () async {
+      checkName = (_) async => true;
+      final (bloc, effects, data) = await start(_owner.uid);
+
+      bloc.dispatch(const TeamRenameSubmitted('강 변'));
+      await _until(() => data.currentSnapshot.team?.name == '강 변');
+      expect(checkedNames, isEmpty);
+      expect(effects.whereType<TeamConfirmDuplicateRenameEffect>(), isEmpty);
     });
 
     test('deleting is not offered before the team document loads', () {

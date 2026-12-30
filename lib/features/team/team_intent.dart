@@ -74,6 +74,13 @@ final class TeamRenameSubmitted extends TeamIntent {
   final String name;
 }
 
+/// 같은 이름의 팀이 있다는 안내를 보고도 [name]으로 바꾸기로 했습니다.
+final class TeamDuplicateRenameConfirmed extends TeamIntent {
+  const TeamDuplicateRenameConfirmed(this.name);
+
+  final String name;
+}
+
 final class TeamRemoveMemberRequested extends TeamIntent {
   const TeamRemoveMemberRequested(this.member);
 

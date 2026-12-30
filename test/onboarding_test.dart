@@ -100,6 +100,11 @@ void main() {
       expect(TeamNames.validate('한강 농구회'), isNull);
       expect(TeamNames.validate('가' * 30), isNull);
       expect(TeamNames.validate('가' * 31), isNotNull);
+      // 서버 함수의 teamNameKey 테스트와 같은 예시입니다.
+      expect(TeamNames.keyOf(' 한강  Ballers FC '), '한강ballersfc');
+      for (final name in ['ICF', 'icf', 'I C F', 'i\u3000cf']) {
+        expect(TeamNames.keyOf(name), 'icf');
+      }
     });
 
     test('pickTeamToOpen prefers the last used team, else the oldest', () {
@@ -769,6 +774,7 @@ void main() {
       expect(find.text("'한강 농구회' 팀을 만들었습니다."), findsOneWidget);
       final teams = await db.collection('teams').get();
       expect(teams.docs.single.data()['name'], '한강 농구회');
+      expect(teams.docs.single.data()['nameKey'], '한강농구회');
     });
 
     testWidgets('a taken team name offers the invite code or creating anyway', (

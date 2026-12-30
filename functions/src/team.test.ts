@@ -5,6 +5,7 @@ import {
   checkTeamNameFor,
   deleteTeamFor,
   parseDeleteTeamRequest,
+  teamNameKey,
   TeamRequestError,
   type TeamStore,
 } from "./team.js";
@@ -55,13 +56,22 @@ describe("parseDeleteTeamRequest", () => {
 });
 
 describe("checkTeamNameFor", () => {
-  const names = ["ICF", "가".repeat(30)];
-  const exists = async (name: string) => names.includes(name);
+  const names = ["icf", "가".repeat(30)];
+  const exists = async (nameKey: string) => names.includes(nameKey);
 
   it("returns only whether the trimmed name exists", async () => {
     assert.deepEqual(await checkTeamNameFor(exists, "me", { name: " ICF " }), { taken: true });
     assert.deepEqual(await checkTeamNameFor(exists, "me", { name: "한강" }), { taken: false });
     assert.deepEqual(await checkTeamNameFor(exists, "me", { name: "가".repeat(30) }), { taken: true });
+  });
+
+  it("ignores case and spaces when comparing", async () => {
+    for (const name of ["ICF", "icf", "Icf", "I C F", "i\u3000cf"]) {
+      assert.deepEqual(await checkTeamNameFor(exists, "me", { name }), { taken: true }, name);
+    }
+    assert.deepEqual(await checkTeamNameFor(exists, "me", { name: "ICF2" }), { taken: false });
+    // 앱의 TeamNames.keyOf 테스트와 같은 예시입니다.
+    assert.equal(teamNameKey(" 한강  Ballers FC "), "한강ballersfc");
   });
 
   it("rejects signed-out callers and invalid names without a lookup", async () => {

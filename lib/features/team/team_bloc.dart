@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:team_basket/core/mvi/mvi.dart';
 import 'package:team_basket/domain/domain.dart';
@@ -18,6 +19,7 @@ class TeamBloc extends MviBloc<TeamIntent, TeamState, TeamEffect> {
     required String myUid,
     required TeamRepository teamRepository,
     required TeamDataRepository teamDataRepository,
+    this.nameCheckTimeout = const Duration(seconds: 5),
   }) : _teams = teamRepository,
        _teamData = teamDataRepository,
        super(_initialState(myUid, teamDataRepository.currentSnapshot)) {
@@ -38,6 +40,10 @@ class TeamBloc extends MviBloc<TeamIntent, TeamState, TeamEffect> {
     );
     on<TeamRenameRequested>(_onRenameRequested, transformer: _sequential);
     on<TeamRenameSubmitted>(_onRenameSubmitted, transformer: _sequential);
+    on<TeamDuplicateRenameConfirmed>(
+      (event, emit) => _rename(event.name, emit),
+      transformer: _sequential,
+    );
     on<TeamRemoveMemberRequested>(
       (event, _) =>
           _confirm(TeamConfirmAction.removeMember, member: event.member),
@@ -59,6 +65,8 @@ class TeamBloc extends MviBloc<TeamIntent, TeamState, TeamEffect> {
     on<TeamActionConfirmed>(_onActionConfirmed, transformer: _sequential);
   }
 
+  /// 같은 이름의 팀 확인을 기다리는 최대 시간. 넘기면 안내 없이 이름을 바꿉니다.
+  final Duration nameCheckTimeout;
   final TeamRepository _teams;
   final TeamDataRepository _teamData;
 
@@ -204,15 +212,42 @@ class TeamBloc extends MviBloc<TeamIntent, TeamState, TeamEffect> {
     TeamRenameSubmitted event,
     Emitter<TeamState> emit,
   ) async {
-    final teamId = state.teamId;
-    if (teamId == null || !state.canEditTeam) return;
+    if (state.teamId == null || !state.canEditTeam) return;
     final error = TeamNames.validate(event.name);
     if (error != null) {
       emitEffect(TeamShowMessageEffect(error, isError: true));
       return;
     }
     final name = event.name.trim();
-    if (name == state.team?.name) return;
+    final currentName = state.team?.name ?? '';
+    if (name == currentName) return;
+    // 대소문자·띄어쓰기만 바꾸면 내 팀이 같은 이름으로 잡히므로 확인하지 않습니다.
+    if (TeamNames.keyOf(name) != TeamNames.keyOf(currentName)) {
+      emit(state.copyWith(isBusy: true));
+      final taken = await _isTeamNameTaken(name);
+      emit(state.copyWith(isBusy: false));
+      if (taken) {
+        emitEffect(TeamConfirmDuplicateRenameEffect(name));
+        return;
+      }
+    }
+    await _rename(name, emit);
+  }
+
+  /// 안내용 확인이므로 실패하거나 늦으면 이름 변경을 막지 않습니다.
+  Future<bool> _isTeamNameTaken(String name) async {
+    try {
+      return await _teams.isTeamNameTaken(name).timeout(nameCheckTimeout);
+    } on Exception catch (e) {
+      debugPrint('팀 이름 중복 확인 실패: $e');
+      return false;
+    }
+  }
+
+  Future<void> _rename(String name, Emitter<TeamState> emit) async {
+    final teamId = state.teamId;
+    // 확인하는 동안 팀이 닫혔거나 역할이 바뀌었을 수 있습니다.
+    if (teamId == null || _closed || !state.canEditTeam) return;
     await _run(
       emit,
       () => _teams.renameTeam(teamId: teamId, name: name),

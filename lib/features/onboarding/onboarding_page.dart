@@ -586,7 +586,7 @@ class _DuplicateNameNotice extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '이미 있는 팀에 들어가려면 팀장에게 초대 코드를 받아 주세요.',
+                  '대소문자와 띄어쓰기는 구분하지 않아요. 이미 있는 팀에 들어가려면 팀장에게 초대 코드를 받아 주세요.',
                   style: TextStyle(color: c.textSecondary),
                 ),
               ],

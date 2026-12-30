@@ -143,11 +143,11 @@ function adminTeamStore(): TeamStore {
 export const checkTeamName = onCall(async (request) => {
   try {
     return await checkTeamNameFor(
-      async (name) => {
+      async (nameKey) => {
         // 문서 내용은 필요 없으므로 필드 없이 1건만 조회합니다.
         const found = await getFirestore()
           .collection("teams")
-          .where("name", "==", name)
+          .where("nameKey", "==", nameKey)
           .select()
           .limit(1)
           .get();

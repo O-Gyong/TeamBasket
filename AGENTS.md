@@ -49,7 +49,7 @@ Firebase 프로젝트는 **`teambasket-3e077`** (표시 이름 `teambasket`) 하
 
 - **구조** (요약, 상세·규칙·플로우는 `docs/team-data-design.md`):
   - `users/{uid}`: 프로필, `termsAcceptedAt`/`termsVersion`, `currentTeamId`
-  - `teams/{teamId}`: `name`, `ownerUid`, `inviteCode`, `logoUrl`, `memberCount`
+  - `teams/{teamId}`: `name`, `nameKey`(이름 비교용), `ownerUid`, `inviteCode`, `logoUrl`, `memberCount`
   - `teams/{teamId}/members/{uid}`: `uid`, `teamId`, `role` (`owner` | `manager` | `member`), 프로필 사본, `playerId?`
   - `teams/{teamId}/joinRequests/{uid}`: `status` (`pending` | `rejected`), `teamName` 사본
   - `teams/{teamId}/{roster|schedule|skills|rules|tactics|lineups}/{itemId}`: **항목 1개 = 문서 1개**

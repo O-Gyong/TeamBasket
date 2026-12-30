@@ -71,6 +71,22 @@ class TeamPage extends StatelessWidget {
             bloc.dispatch(TeamRenameSubmitted(name));
           }
         });
+      case TeamConfirmDuplicateRenameEffect(:final name):
+        showDialog<bool>(
+          context: context,
+          builder: (_) => _ConfirmDialog(
+            title: '같은 이름의 팀이 있습니다',
+            body:
+                "'$name'과(와) 같은 이름의 팀이 이미 있습니다. "
+                '대소문자와 띄어쓰기는 구분하지 않습니다. 그래도 바꿀까요?',
+            confirmLabel: '그래도 바꾸기',
+            isDanger: false,
+          ),
+        ).then((ok) {
+          if (ok == true && !bloc.isClosed) {
+            bloc.dispatch(TeamDuplicateRenameConfirmed(name));
+          }
+        });
       case TeamConfirmEffect():
         _confirm(context, effect).then((ok) {
           if (ok == true && !bloc.isClosed) {

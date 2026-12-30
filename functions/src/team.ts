@@ -48,19 +48,28 @@ export function parseTeamNameRequest(data: unknown): string {
 }
 
 /**
+ * 같은 이름인지 비교할 때 쓰는 값(`teams.nameKey`): 공백을 모두 빼고 소문자로 바꿉니다.
+ *
+ * 앱의 `TeamNames.keyOf`(onboarding_usecases.dart)와 규칙이 같아야 합니다.
+ */
+export function teamNameKey(name: string): string {
+  return name.replace(/\s+/g, "").toLowerCase();
+}
+
+/**
  * 같은 이름의 팀이 있는지 확인합니다 (7.2, 안내용).
  *
- * 다른 팀의 정보가 새지 않도록 존재 여부만 돌려줍니다.
+ * 대소문자와 공백은 구분하지 않습니다. 다른 팀의 정보가 새지 않도록 존재 여부만 돌려줍니다.
  */
 export async function checkTeamNameFor(
-  existsByName: (name: string) => Promise<boolean>,
+  existsByNameKey: (nameKey: string) => Promise<boolean>,
   callerUid: string | undefined,
   data: unknown,
 ): Promise<{ taken: boolean }> {
   if (!callerUid) {
     throw new TeamRequestError("unauthenticated", "로그인이 필요합니다.");
   }
-  return { taken: await existsByName(parseTeamNameRequest(data)) };
+  return { taken: await existsByNameKey(teamNameKey(parseTeamNameRequest(data))) };
 }
 
 /** 팀 삭제에 필요한 저장소 작업. */
